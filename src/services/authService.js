@@ -23,3 +23,61 @@ export const loginUser = async (data) => {
   return response.data;
 };
 
+export const verifyEmail = async (token) => {
+  const response = await axios.post(
+    `${API_URL}/auth/verify-email`,
+    { token },
+    {
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+    },
+  );
+
+  return response.data;
+};
+export const forgotPassword = async (email) => {
+  const response = await axios.post(
+    `${API_URL}/auth/forgot-password`,
+    { email },
+    {
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+    },
+  );
+
+  return response.data;
+};
+// Kiểm tra token đặt lại mật khẩu
+export const checkResetToken = async (token) => {
+  const response = await axios.get(
+    `${API_URL}/auth/reset-password/validate`,
+    {
+      params: { token },
+      headers: {
+        Accept: "application/json",
+      },
+    },
+  );
+
+  return response.data;
+};
+
+// Đặt lại mật khẩu
+export const resetPassword = async (data) => {
+  const response = await axios.post(
+    `${API_URL}/auth/reset-password`,
+    data,
+    {
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+    },
+  );
+
+  return response.data;
+};

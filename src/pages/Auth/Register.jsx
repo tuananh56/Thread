@@ -1,10 +1,10 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import AuthLayout from "../../components/Auth/AuthLayout";
 import { registerUser } from "../../services/authService";
 
 const Register = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const [formData, setFormData] = useState({
     displayName: "",
     email: "",
@@ -76,10 +76,10 @@ const Register = () => {
       });
 
       if (result.success) {
-        navigate("/home");
+        setSuccess(true);
       } else {
         setApiError(result.message || "Đăng ký thất bại");
-      }
+      } 
     } catch (error) {
       const responseData = error.response?.data;
 
@@ -262,12 +262,12 @@ const Register = () => {
         <div className="mt-7 pt-6 border-gray-100 border-t text-center">
           <p className="text-gray-500 text-sm">
             Đã có tài khoản?{" "}
-            <a
-              href="/login"
+            <Link
+              to="/login"
               className="font-semibold text-black hover:underline underline-offset-4"
             >
               Đăng nhập
-            </a>
+            </Link>
           </p>
         </div>
       </div>

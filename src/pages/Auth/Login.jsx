@@ -1,10 +1,14 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import AuthLayout from "../../components/Auth/AuthLayout";
 import { loginUser } from "../../services/authService";
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const isVerified = location.state?.verified || false;
+  const message = location.state?.message || "";
 
   const [formData, setFormData] = useState({
     email: "",
@@ -77,9 +81,12 @@ const Login = () => {
 
       const user = result.user || result.data?.user;
 
-      if (token) {
-        localStorage.setItem("token", token);
+      if (!token) {
+        setApiError("Không nhận được token đăng nhập từ máy chủ.");
+        return;
       }
+
+      localStorage.setItem("token", token);
 
       if (user) {
         localStorage.setItem("user", JSON.stringify(user));
@@ -110,7 +117,15 @@ const Login = () => {
     <AuthLayout>
       <div className="bg-white shadow-sm p-7 border border-gray-200 rounded-2xl">
         <h1 className="mb-2 font-bold text-2xl text-center">Đăng nhập</h1>
+        {isVerified && (
+          <p className="mb-5 text-green-600 text-sm text-center">
+            Đã xác minh tài khoản thành công. Vui lòng đăng nhập.
+          </p>
+        )}
 
+        {message && (
+          <p className="mb-5 text-green-600 text-sm text-center">{message}</p>
+        )}
         <p className="mb-7 text-gray-500 text-sm text-center">
           Chào mừng bạn quay trở lại Threads.
         </p>
@@ -176,6 +191,14 @@ const Login = () => {
             className="font-semibold text-black hover:underline"
           >
             Đăng ký
+          </Link>
+        </div>
+        <div className="text-right">
+          <Link
+            to="/forgot-password"
+            className="font-semibold text-gray-600 hover:text-black text-sm hover:underline underline-offset-4"
+          >
+            Quên mật khẩu?
           </Link>
         </div>
       </div>
