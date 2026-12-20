@@ -1,10 +1,6 @@
 
 import { useState, useEffect, useCallback } from "react";
-import {
-  replyToPost,
-  getPostReplies,
-} from "../../services/postService";
-
+import { replyToPost, getPostReplies } from "../../services/postService";
 import {
   X,
   ImagePlus,
@@ -19,15 +15,17 @@ const ReplyModal = ({ post, onClose, onSuccess }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  // Danh sách Reply
   const [replies, setReplies] = useState([]);
   const [loadingReplies, setLoadingReplies] = useState(true);
   const [replyError, setReplyError] = useState("");
 
-  // Thông tin người dùng hiện tại
-  const currentUser = JSON.parse(
-    localStorage.getItem("user") || "null"
-  );
+  let currentUser = null;
+
+  try {
+    currentUser = JSON.parse(localStorage.getItem("user") || "null");
+  } catch {
+    currentUser = null;
+  }
 
   const currentUsername =
     currentUser?.username || currentUser?.name || "user";
@@ -38,14 +36,13 @@ const ReplyModal = ({ post, onClose, onSuccess }) => {
     currentUser?.profile_picture ||
     "";
 
-  // Thông tin tác giả bài viết
   const author = post.user || post.author || post.owner || {};
 
   const targetUsername = author.username
     ? `@${author.username.replace(/^@/, "")}`
     : author.name || "người dùng";
 
-  // Lấy danh sách Reply
+  // Lấy danh sách bình luận
   const fetchReplies = useCallback(async () => {
     try {
       setLoadingReplies(true);
@@ -59,37 +56,33 @@ const ReplyModal = ({ post, onClose, onSuccess }) => {
 
       console.log("Replies API:", result);
 
-      // Tạm xử lý các cấu trúc response phổ biến.
-      // Cần đối chiếu với JSON thực tế của API.
-      const data = result.data;
+      const payload = result?.data;
 
-      const replyList = Array.isArray(data)
-        ? data
-        : Array.isArray(data?.data)
-          ? data.data
-          : Array.isArray(result.replies)
+      const list = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload?.data)
+          ? payload.data
+          : Array.isArray(result?.replies)
             ? result.replies
             : [];
 
-      setReplies(replyList);
+      setReplies(list);
     } catch (err) {
       console.error("Fetch replies error:", err);
 
       setReplyError(
-        err.response?.data?.message ||
-          "Không thể tải bình luận."
+        err.response?.data?.message || "Không thể tải bình luận.",
       );
     } finally {
       setLoadingReplies(false);
     }
   }, [post.id]);
 
-  // Tự động tải Reply khi mở modal
   useEffect(() => {
     fetchReplies();
   }, [fetchReplies]);
 
-  // Gửi Reply
+  // Gửi bình luận
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -99,16 +92,17 @@ const ReplyModal = ({ post, onClose, onSuccess }) => {
       setIsSubmitting(true);
       setError("");
 
-      const result = await replyToPost(
-        post.id,
-        content.trim()
-      );
+      const result = await replyToPost(post.id, content.trim());
 
+      console.log("Reply success:", result);
+
+      // Xóa nội dung vừa nhập
       setContent("");
 
-      // Tải lại danh sách sau khi gửi thành công
+      // Tải lại danh sách bình luận ngay trong modal
       await fetchReplies();
 
+      // Báo cho component cha biết có bình luận mới
       onSuccess?.(result);
     } catch (err) {
       console.error("Reply error:", err);
@@ -116,7 +110,7 @@ const ReplyModal = ({ post, onClose, onSuccess }) => {
       setError(
         err.response?.data?.message ||
           err.message ||
-          "Không thể gửi bình luận."
+          "Không thể gửi bình luận.",
       );
     } finally {
       setIsSubmitting(false);
@@ -148,7 +142,7 @@ const ReplyModal = ({ post, onClose, onSuccess }) => {
         </div>
 
         <form onSubmit={handleSubmit} className="p-5">
-          {/* Original post */}
+          {/* Bài viết gốc */}
           <div className="flex gap-3 mb-5">
             <div className="bg-gray-100 rounded-full w-10 h-10 overflow-hidden shrink-0">
               {author.avatar_url || author.avatar ? (
@@ -165,17 +159,14 @@ const ReplyModal = ({ post, onClose, onSuccess }) => {
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-sm">
-                {targetUsername}
-              </p>
-
+              <p className="font-semibold text-sm">{targetUsername}</p>
               <p className="mt-1 text-gray-600 text-sm break-words line-clamp-3">
                 {post.content || post.body || post.text || ""}
               </p>
             </div>
           </div>
 
-          {/* Reply form */}
+          {/* Form bình luận */}
           <div className="flex gap-3">
             <div className="bg-gray-100 rounded-full w-10 h-10 overflow-hidden shrink-0">
               {currentAvatar ? (
@@ -192,9 +183,7 @@ const ReplyModal = ({ post, onClose, onSuccess }) => {
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-sm">
-                {currentUsername}
-              </p>
+              <p className="font-semibold text-sm">{currentUsername}</p>
 
               <textarea
                 value={content}
@@ -205,7 +194,6 @@ const ReplyModal = ({ post, onClose, onSuccess }) => {
                 className="mt-2 outline-none w-full placeholder:text-gray-400 text-sm resize-none"
               />
 
-              {/* Toolbar */}
               <div className="flex items-center gap-4 mt-3 text-gray-500">
                 <button type="button" title="Upload image">
                   <ImagePlus size={19} />
@@ -227,17 +215,9 @@ const ReplyModal = ({ post, onClose, onSuccess }) => {
                   <MapPin size={19} />
                 </button>
               </div>
-
-              <button
-                type="button"
-                className="mt-4 text-gray-500 hover:text-black text-sm"
-              >
-                Add a topic
-              </button>
             </div>
           </div>
 
-          {/* Add to thread and Reply options */}
           <div className="flex justify-between items-center mt-5 pt-4 border-t">
             <div className="flex flex-col gap-2">
               <button
@@ -265,60 +245,56 @@ const ReplyModal = ({ post, onClose, onSuccess }) => {
           </div>
 
           {error && (
-            <p className="mt-3 text-red-500 text-sm">
-              {error}
-            </p>
+            <p className="mt-3 text-red-500 text-sm">{error}</p>
           )}
         </form>
 
-        {/* Danh sách Reply */}
+        {/* Danh sách bình luận */}
         <div className="px-5 py-4 border-t">
           <h3 className="mb-4 font-semibold text-sm">
             Replies ({replies.length})
           </h3>
 
           {loadingReplies ? (
-            <p className="text-gray-500 text-sm">
+            <p className="py-5 text-gray-500 text-sm text-center">
               Đang tải bình luận...
             </p>
           ) : replyError ? (
-            <p className="text-red-500 text-sm">
-              {replyError}
-            </p>
+            <p className="text-red-500 text-sm">{replyError}</p>
           ) : replies.length === 0 ? (
-            <p className="text-gray-500 text-sm">
+            <p className="py-5 text-gray-500 text-sm text-center">
               Chưa có bình luận nào.
             </p>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-5">
               {replies.map((reply, index) => {
-                const replyUser =
-                  reply.user ||
-                  reply.author ||
-                  reply.owner ||
-                  {};
+                const replyAuthor =
+                  reply.user || reply.author || reply.owner || {};
 
-                const username =
-                  replyUser.username ||
-                  replyUser.name ||
-                  "user";
+                const name =
+                  replyAuthor.username ||
+                  replyAuthor.name ||
+                  "Người dùng";
 
                 const avatar =
-                  replyUser.avatar_url ||
-                  replyUser.avatar ||
-                  replyUser.profile_picture ||
+                  replyAuthor.avatar_url ||
+                  replyAuthor.avatar ||
+                  replyAuthor.profile_picture ||
                   "";
+
+                const replyContent =
+                  reply.content || reply.body || reply.text || "";
 
                 return (
                   <div
-                    key={reply.id ?? index}
+                    key={reply.id || index}
                     className="flex gap-3"
                   >
                     <div className="bg-gray-100 rounded-full w-9 h-9 overflow-hidden shrink-0">
                       {avatar ? (
                         <img
                           src={avatar}
-                          alt={username}
+                          alt={name}
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -329,15 +305,9 @@ const ReplyModal = ({ post, onClose, onSuccess }) => {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm">
-                        {username}
-                      </p>
-
-                      <p className="mt-1 text-gray-700 text-sm break-words">
-                        {reply.content ||
-                          reply.body ||
-                          reply.text ||
-                          ""}
+                      <p className="font-semibold text-sm">{name}</p>
+                      <p className="mt-1 text-gray-700 text-sm break-words whitespace-pre-wrap">
+                        {replyContent}
                       </p>
                     </div>
                   </div>

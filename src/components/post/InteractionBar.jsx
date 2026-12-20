@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { toPng } from "html-to-image";
 
-const InteractionBar = ({ post }) => {
+const InteractionBar = ({ post, onReplySuccess }) => {
   const [isLiked, setIsLiked] = useState(
     Boolean(post.is_liked ?? post.liked_by_user ?? false),
   );
@@ -131,7 +131,10 @@ const InteractionBar = ({ post }) => {
 
   // COPY LINK
   const handleCopyLink = async () => {
-    const postUrl = `${window.location.origin}${window.location.pathname}#post-${post.id}`;
+    const username =
+      post?.user?.username || post?.author?.username || post?.username;
+
+    const postUrl = `${window.location.origin}/Thread/${username}/post/${post.id}`;
 
     try {
       await navigator.clipboard.writeText(postUrl);
@@ -319,13 +322,14 @@ const InteractionBar = ({ post }) => {
       {isEmbedOpen && (
         <EmbedModal post={post} onClose={() => setIsEmbedOpen(false)} />
       )}
-      {/* REPLY MODAL */}
       {isReplyOpen && (
         <ReplyModal
           post={post}
           onClose={() => setIsReplyOpen(false)}
           onSuccess={(result) => {
             console.log("Reply thành công:", result);
+
+            onReplySuccess?.(post.id, result);
           }}
         />
       )}

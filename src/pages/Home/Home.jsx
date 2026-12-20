@@ -4,6 +4,19 @@ import { getPostsFeed } from "../../services/postService";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { searchThreads } from "../../services/searchService";
+import {
+  House,
+  Search,
+  Plus,
+  Heart,
+  UserRound,
+  Menu,
+  Settings,
+  MoreHorizontal,
+  X,
+  AtSign,
+  Compass,
+} from "lucide-react";
 
 const getList = (value) => {
   if (Array.isArray(value)) return value;
@@ -29,6 +42,7 @@ const Home = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [searchRetry, setSearchRetry] = useState(0);
+
   const [posts, setPosts] = useState([]);
   const [feedPage, setFeedPage] = useState(1);
   const [feedLastPage, setFeedLastPage] = useState(1);
@@ -44,7 +58,7 @@ const Home = () => {
     }
   }, []);
 
-  // Debounce tìm kiếm 600ms
+  // Debounce tìm kiếm
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedKeyword(keyword.trim());
@@ -55,7 +69,7 @@ const Home = () => {
     return () => clearTimeout(timer);
   }, [keyword]);
 
-  // Gọi API tìm kiếm
+  // Tìm kiếm
   useEffect(() => {
     if (!debouncedKeyword) {
       setTopics([]);
@@ -87,7 +101,6 @@ const Home = () => {
         const payload = result.data ?? result;
 
         setTopics(getList(payload.topics ?? payload.data?.topics));
-
         setUsers(getList(payload.users ?? payload.data?.users));
 
         const meta =
@@ -123,9 +136,7 @@ const Home = () => {
     return () => controller.abort();
   }, [debouncedKeyword, page, searchRetry]);
 
-  // Tải bảng tin khi không có từ khóa tìm kiếm
-
-  // Tải bảng tin For you
+  // Tải bảng tin
   useEffect(() => {
     if (debouncedKeyword) {
       setFeedLoading(false);
@@ -161,20 +172,15 @@ const Home = () => {
 
         const newPosts = getList(postCollection);
 
-        // Trang đầu thay thế dữ liệu.
-        // Các trang tiếp theo nối dữ liệu mới.
         setPosts((previousPosts) => {
-          if (feedPage === 1) {
-            return newPosts;
-          }
+          if (feedPage === 1) return newPosts;
 
           const existingIds = new Set(
-            previousPosts.map((post) => post.id).filter((id) => id != null),
+            previousPosts.map((post) => post.id).filter(Boolean),
           );
 
           const uniqueNewPosts = newPosts.filter((post) => {
             if (post.id == null) return true;
-
             if (existingIds.has(post.id)) return false;
 
             existingIds.add(post.id);
@@ -209,9 +215,7 @@ const Home = () => {
             "Không thể tải bảng tin.",
         );
 
-        if (feedPage === 1) {
-          setPosts([]);
-        }
+        if (feedPage === 1) setPosts([]);
       } finally {
         if (!controller.signal.aborted) {
           setFeedLoading(false);
@@ -225,7 +229,6 @@ const Home = () => {
   }, [debouncedKeyword, feedPage, feedRetry]);
 
   const displayedTopics = activeTab === "users" ? [] : topics;
-
   const displayedUsers = activeTab === "topics" ? [] : users;
 
   const handleTabChange = (tab) => {
@@ -250,105 +253,93 @@ const Home = () => {
   const getAvatar = (user) =>
     user.avatar_url || user.avatar || user.profile_picture || "";
 
-  // const getPostAuthor = (post) => post.user || post.author || post.owner || {};
-
-  // const getPostContent = (post) => post.content || post.body || post.text || "";
-
-  // const getPostAvatar = (post) => {
-  //   const author = getPostAuthor(post);
-
-  //   return author.avatar_url || author.avatar || author.profile_picture || "";
-  // };
-
-  // const getPostImages = (post) => {
-  //   const media = post.media || post.images || post.attachments || [];
-
-  //   if (!Array.isArray(media)) return [];
-
-  //   return media
-  //     .map((item) =>
-  //       typeof item === "string"
-  //         ? item
-  //         : item.url || item.media_url || item.original_url,
-  //     )
-  //     .filter(Boolean);
-  // };
+  const navigationItems = [
+    { label: "Trang chủ", icon: House, to: "/home", active: true },
+    {
+      label: "Tìm kiếm",
+      icon: Search,
+      action: () => document.getElementById("home-search")?.focus(),
+    },
+    { label: "Khám phá", icon: Compass, to: "/search" },
+    { label: "Hoạt động", icon: Heart, to: "/activity" },
+    { label: "Trang cá nhân", icon: UserRound, to: "/profile" },
+  ];
 
   return (
-    <div className="bg-white min-h-screen text-black">
-      <div className="flex mx-auto max-w-[1250px] min-h-screen">
+    <div className="box-border bg-white min-h-screen text-black">
+      <div className="flex mx-auto max-w-[1260px] min-h-screen">
         {/* LEFT SIDEBAR */}
         <aside className="hidden md:flex flex-col justify-between px-5 py-7 border-gray-100 border-r w-[245px] shrink-0">
           <div>
             <Link
               to="/home"
-              className="block mb-10 font-bold text-3xl tracking-tight"
+              className="block mb-12 px-3 font-bold text-[30px] tracking-tight"
             >
               Threads
             </Link>
 
             <nav className="space-y-2">
-              <Link
-                to="/home"
-                className="flex items-center gap-4 bg-gray-100 px-4 py-3 rounded-xl font-semibold"
-              >
-                <span className="text-xl">⌂</span>
-                Trang chủ
-              </Link>
+              {navigationItems.map((item) => {
+                const Icon = item.icon;
+                const className = `flex w-full items-center gap-4 rounded-xl px-4 py-3.5 text-[15px] transition ${
+                  item.active
+                    ? "bg-gray-100 font-semibold text-black"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-black"
+                }`;
 
-              <button
-                onClick={() => document.getElementById("home-search")?.focus()}
-                className="flex items-center gap-4 hover:bg-gray-100 px-4 py-3 rounded-xl w-full text-gray-600 transition"
-              >
-                <span className="text-xl">⌕</span>
-                Tìm kiếm
-              </button>
+                if (item.action) {
+                  return (
+                    <button
+                      key={item.label}
+                      onClick={item.action}
+                      className={className}
+                    >
+                      <Icon size={23} strokeWidth={1.8} />
+                      {item.label}
+                    </button>
+                  );
+                }
+
+                return (
+                  <Link key={item.label} to={item.to} className={className}>
+                    <Icon size={23} strokeWidth={1.8} />
+                    {item.label}
+                  </Link>
+                );
+              })}
 
               <button
                 onClick={() => setIsCreateOpen(true)}
-                className="flex items-center gap-4 hover:bg-gray-100 px-4 py-3 rounded-xl w-full text-gray-600 transition"
+                className="flex justify-center items-center gap-2 bg-black hover:bg-gray-800 mt-3 px-4 py-3.5 rounded-xl w-full font-semibold text-white text-sm transition"
               >
-                <span className="text-xl">＋</span>
+                <Plus size={20} />
                 Tạo bài viết
               </button>
-
-              <Link
-                to="/activity"
-                className="flex items-center gap-4 hover:bg-gray-100 px-4 py-3 rounded-xl text-gray-600 transition"
-              >
-                <span className="text-xl">♡</span>
-                Hoạt động
-              </Link>
-
-              <Link
-                to="/profile"
-                className="flex items-center gap-4 hover:bg-gray-100 px-4 py-3 rounded-xl text-gray-600 transition"
-              >
-                <span className="text-xl">♙</span>
-                Trang cá nhân
-              </Link>
             </nav>
           </div>
 
-          <div className="space-y-3">
-            <button className="hover:bg-gray-100 px-4 py-3 rounded-xl w-full text-gray-600 text-left transition">
-              ⚙ Cài đặt
+          <div>
+            <button className="flex items-center gap-4 hover:bg-gray-100 px-4 py-3 rounded-xl w-full text-gray-600 transition">
+              <Settings size={22} />
+              Cài đặt
             </button>
 
-            <div className="flex items-center gap-3 pt-4 border-gray-100 border-t">
-              <div className="flex justify-center items-center bg-gray-200 rounded-full w-10 h-10 overflow-hidden">
-                {currentUser?.avatar_url ? (
+            <div className="flex items-center gap-3 mt-4 pt-5 border-gray-100 border-t">
+              <div className="bg-gray-100 rounded-full w-10 h-10 overflow-hidden shrink-0">
+                {getAvatar(currentUser || {}) ? (
                   <img
-                    src={currentUser.avatar_url}
+                    src={getAvatar(currentUser)}
                     alt="Avatar"
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span>♙</span>
+                  <div className="flex justify-center items-center h-full">
+                    <UserRound size={20} />
+                  </div>
                 )}
               </div>
 
-              <div className="min-w-0">
+              <div className="flex-1 min-w-0">
                 <p className="font-semibold text-sm truncate">
                   {currentUser?.name || currentUser?.username || "Tài khoản"}
                 </p>
@@ -356,47 +347,58 @@ const Home = () => {
                   {currentUser?.email || ""}
                 </p>
               </div>
+
+              <MoreHorizontal size={20} className="text-gray-500" />
             </div>
           </div>
         </aside>
 
-        {/* MAIN CONTENT */}
+        {/* MAIN FEED */}
         <main className="flex-1 pb-20 md:pb-8 border-gray-100 border-r min-w-0">
-          <header className="top-0 z-10 sticky bg-white/90 backdrop-blur px-5 py-4 border-gray-100 border-b">
-            <div className="mx-auto max-w-[650px]">
-              <h1 className="mb-4 font-bold text-xl">
-                {debouncedKeyword ? "Khám phá" : "Dành cho bạn"}
-              </h1>
+          <header className="top-0 z-20 sticky bg-white/90 backdrop-blur px-5 py-4 border-gray-100 border-b">
+            <div className="mx-auto max-w-[620px]">
+              <div className="flex justify-between items-center mb-4">
+                <h1 className="font-bold text-xl tracking-tight">
+                  {debouncedKeyword ? "Tìm kiếm" : "Dành cho bạn"}
+                </h1>
+                <button
+                  onClick={() => setIsCreateOpen(true)}
+                  className="md:hidden hover:bg-gray-100 p-2 rounded-full transition"
+                  aria-label="Tạo bài viết"
+                >
+                  <Plus size={22} />
+                </button>
+              </div>
 
-              <div className="flex items-center gap-3 bg-gray-100 px-4 py-3 rounded-xl focus-within:ring-2 focus-within:ring-gray-300">
-                <span className="text-gray-500 text-lg">⌕</span>
+              <div className="flex items-center gap-3 bg-gray-100 px-4 py-3 rounded-full focus-within:ring-2 focus-within:ring-gray-200 transition">
+                <Search size={19} className="text-gray-500 shrink-0" />
 
                 <input
                   id="home-search"
                   type="search"
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
-                  placeholder="Tìm kiếm chủ đề hoặc người dùng..."
+                  placeholder="Tìm kiếm"
                   className="bg-transparent outline-none w-full placeholder:text-gray-500 text-sm"
                 />
 
                 {keyword && (
                   <button
                     onClick={() => setKeyword("")}
-                    className="text-gray-500 hover:text-black text-sm"
+                    className="text-gray-500 hover:text-black"
                     aria-label="Xóa tìm kiếm"
                   >
-                    ✕
+                    <X size={18} />
                   </button>
                 )}
               </div>
             </div>
           </header>
 
-          <div className="mx-auto max-w-[650px]">
-            {/* TABS */}
+          <div className="mx-auto max-w-[620px]">
+            {/* SEARCH TABS */}
             {debouncedKeyword && (
-              <div className="top-[105px] z-[5] sticky flex bg-white border-gray-100 border-b">
+              <div className="top-[125px] z-10 sticky flex bg-white border-gray-100 border-b">
                 {[
                   { id: "all", label: "Tất cả" },
                   { id: "topics", label: "Chủ đề" },
@@ -418,14 +420,15 @@ const Home = () => {
             )}
 
             <section className="px-5">
+              {/* FEED */}
               {!debouncedKeyword && (
                 <section>
                   {feedLoading && posts.length === 0 && (
-                    <div className="space-y-5 py-8">
+                    <div className="space-y-6 py-8">
                       {[1, 2, 3].map((item) => (
                         <div key={item} className="flex gap-3 animate-pulse">
                           <div className="bg-gray-200 rounded-full w-11 h-11" />
-                          <div className="flex-1 space-y-3">
+                          <div className="flex-1 space-y-3 pt-1">
                             <div className="bg-gray-200 rounded w-1/3 h-3" />
                             <div className="bg-gray-100 rounded w-full h-3" />
                             <div className="bg-gray-100 rounded w-2/3 h-3" />
@@ -440,7 +443,7 @@ const Home = () => {
                       <p className="mb-3 text-red-500 text-sm">{feedError}</p>
                       <button
                         onClick={() => setFeedRetry((prev) => prev + 1)}
-                        className="px-5 py-2 border border-gray-300 rounded-full font-semibold text-sm"
+                        className="hover:bg-gray-50 px-5 py-2 border border-gray-300 rounded-full font-semibold text-sm"
                       >
                         Thử tải lại
                       </button>
@@ -457,9 +460,29 @@ const Home = () => {
                   )}
 
                   {posts.length > 0 && (
-                    <div className="divide-y divide-gray-100">
+                    <div className="flex flex-col gap-4 py-5">
                       {posts.map((post, index) => (
-                        <PostCard key={post.id || index} post={post} />
+                        <div
+                          key={post.id || index}
+                          className="bg-white shadow-sm hover:shadow-md p-4 border border-gray-200 rounded-2xl transition-shadow"
+                        >
+                          <PostCard
+                            post={post}
+                            onReplySuccess={(postId) => {
+                              setPosts((prevPosts) =>
+                                prevPosts.map((item) =>
+                                  String(item.id) === String(postId)
+                                    ? {
+                                        ...item,
+                                        replies_count:
+                                          Number(item.replies_count ?? 0) + 1,
+                                      }
+                                    : item,
+                                ),
+                              );
+                            }}
+                          />
+                        </div>
                       ))}
                     </div>
                   )}
@@ -492,12 +515,13 @@ const Home = () => {
                 </section>
               )}
 
+              {/* SEARCH LOADING */}
               {loading && (
                 <div className="space-y-5 py-8">
-                  {[1, 2, 3, 4].map((item) => (
+                  {[1, 2, 3].map((item) => (
                     <div key={item} className="flex gap-3 animate-pulse">
                       <div className="bg-gray-200 rounded-full w-11 h-11" />
-                      <div className="flex-1 space-y-2 pt-1">
+                      <div className="flex-1 space-y-3">
                         <div className="bg-gray-200 rounded w-1/3 h-3" />
                         <div className="bg-gray-100 rounded w-2/3 h-3" />
                       </div>
@@ -518,13 +542,13 @@ const Home = () => {
                 </div>
               )}
 
+              {/* SEARCH RESULTS */}
               {debouncedKeyword && !loading && !error && (
                 <>
-                  {/* TOPICS */}
                   {displayedTopics.length > 0 && (
                     <div className="py-5">
                       {activeTab === "all" && (
-                        <h2 className="mb-3 font-bold text-gray-500 text-sm">
+                        <h2 className="mb-3 font-bold text-gray-400 text-xs tracking-wider">
                           CHỦ ĐỀ
                         </h2>
                       )}
@@ -538,7 +562,6 @@ const Home = () => {
                             <div className="flex justify-center items-center bg-gray-100 rounded-full w-12 h-12 font-bold text-xl shrink-0">
                               #
                             </div>
-
                             <div className="flex-1 min-w-0">
                               <h3 className="font-semibold truncate">
                                 {getTopicName(topic)}
@@ -547,8 +570,7 @@ const Home = () => {
                                 {getTopicDescription(topic)}
                               </p>
                             </div>
-
-                            <button className="hover:bg-gray-100 px-4 py-2 border border-gray-300 rounded-full font-semibold text-sm transition">
+                            <button className="hover:bg-gray-50 px-4 py-2 border border-gray-300 rounded-full font-semibold text-sm">
                               Xem
                             </button>
                           </div>
@@ -557,11 +579,10 @@ const Home = () => {
                     </div>
                   )}
 
-                  {/* USERS */}
                   {displayedUsers.length > 0 && (
                     <div className="py-5">
                       {activeTab === "all" && (
-                        <h2 className="mb-3 font-bold text-gray-500 text-sm">
+                        <h2 className="mb-3 font-bold text-gray-400 text-xs tracking-wider">
                           NGƯỜI DÙNG
                         </h2>
                       )}
@@ -581,11 +602,10 @@ const Home = () => {
                                 />
                               ) : (
                                 <div className="flex justify-center items-center h-full text-xl">
-                                  ♙
+                                  <UserRound />
                                 </div>
                               )}
                             </div>
-
                             <div className="flex-1 min-w-0">
                               <h3 className="font-semibold truncate">
                                 {getUserName(user)}
@@ -599,8 +619,7 @@ const Home = () => {
                                 </p>
                               )}
                             </div>
-
-                            <button className="hover:bg-gray-100 px-4 py-2 border border-gray-300 rounded-full font-semibold text-sm transition">
+                            <button className="hover:bg-gray-50 px-4 py-2 border border-gray-300 rounded-full font-semibold text-sm">
                               Theo dõi
                             </button>
                           </div>
@@ -611,7 +630,10 @@ const Home = () => {
 
                   {!displayedTopics.length && !displayedUsers.length && (
                     <div className="py-20 text-center">
-                      <div className="mb-3 text-4xl">⌕</div>
+                      <Search
+                        size={32}
+                        className="mx-auto mb-3 text-gray-300"
+                      />
                       <h2 className="font-semibold">Không tìm thấy kết quả</h2>
                       <p className="mt-2 text-gray-500 text-sm">
                         Thử tìm kiếm bằng từ khóa khác.
@@ -619,25 +641,22 @@ const Home = () => {
                     </div>
                   )}
 
-                  {/* PAGINATION */}
                   {pagination.lastPage > 1 && (
                     <div className="flex justify-center items-center gap-4 py-6 border-gray-100 border-t">
                       <button
                         disabled={page <= 1}
                         onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                        className="disabled:opacity-40 px-4 py-2 border border-gray-300 rounded-full text-sm"
+                        className="disabled:opacity-40 px-4 py-2 border rounded-full text-sm"
                       >
                         Trước
                       </button>
-
                       <span className="text-gray-500 text-sm">
                         Trang {pagination.currentPage} / {pagination.lastPage}
                       </span>
-
                       <button
                         disabled={page >= pagination.lastPage}
                         onClick={() => setPage((prev) => prev + 1)}
-                        className="disabled:opacity-40 px-4 py-2 border border-gray-300 rounded-full text-sm"
+                        className="disabled:opacity-40 px-4 py-2 border rounded-full text-sm"
                       >
                         Tiếp
                       </button>
@@ -651,37 +670,72 @@ const Home = () => {
 
         {/* RIGHT SIDEBAR */}
         <aside className="hidden lg:block px-6 py-8 w-[300px] shrink-0">
-          <div className="bg-gray-50 p-5 rounded-2xl">
-            <h2 className="mb-2 font-bold">Threads</h2>
-            <p className="text-gray-500 text-sm leading-6">
-              Nơi chia sẻ suy nghĩ, khám phá chủ đề và kết nối với mọi người.
-            </p>
-          </div>
+          <div className="top-8 sticky space-y-6">
+            <div>
+              <h2 className="mb-4 font-bold text-gray-500 text-sm">
+                Giới thiệu
+              </h2>
+              <div className="bg-gray-50 p-5 rounded-2xl">
+                <h3 className="mb-2 font-bold">Threads</h3>
+                <p className="text-gray-500 text-sm leading-6">
+                  Nơi chia sẻ suy nghĩ, khám phá chủ đề và kết nối với mọi
+                  người.
+                </p>
+              </div>
+            </div>
 
-          <div className="mt-6 text-gray-400 text-xs">
-            <p>Giới thiệu · Trợ giúp · Quyền riêng tư</p>
-            <p className="mt-2">© 2026 Threads Clone</p>
+            <div>
+              <h2 className="mb-3 font-bold text-gray-500 text-sm">
+                Khám phá Threads
+              </h2>
+              <Link
+                to="/search"
+                className="flex items-center gap-3 hover:bg-gray-50 px-3 py-3 rounded-xl text-gray-600 text-sm transition"
+              >
+                <Compass size={20} />
+                Tìm kiếm chủ đề mới
+              </Link>
+              <Link
+                to="/profile"
+                className="flex items-center gap-3 hover:bg-gray-50 px-3 py-3 rounded-xl text-gray-600 text-sm transition"
+              >
+                <AtSign size={20} />
+                Hoàn thiện trang cá nhân
+              </Link>
+            </div>
+
+            <div className="pt-5 border-gray-100 border-t text-gray-400 text-xs leading-6">
+              <p>Giới thiệu · Trợ giúp · Quyền riêng tư · Điều khoản</p>
+              <p className="mt-2">© 2026 Threads Clone</p>
+            </div>
           </div>
         </aside>
       </div>
 
-      {/* MOBILE BOTTOM NAVIGATION */}
-      <nav className="md:hidden right-0 bottom-0 left-0 z-20 fixed flex justify-around bg-white px-3 py-3 border-gray-200 border-t">
-        <Link to="/home" className="text-xl" aria-label="Trang chủ">
-          ⌂
+      {/* MOBILE BOTTOM NAV */}
+      <nav className="md:hidden right-0 bottom-0 left-0 z-30 fixed flex justify-around bg-white px-3 py-3 border-gray-200 border-t">
+        <Link to="/home" aria-label="Trang chủ" className="p-2">
+          <House size={25} />
         </Link>
         <button
           onClick={() => document.getElementById("home-search")?.focus()}
-          className="text-xl"
           aria-label="Tìm kiếm"
+          className="p-2"
         >
-          ⌕
+          <Search size={25} />
         </button>
-        <Link to="/activity" className="text-xl" aria-label="Hoạt động">
-          ♡
+        <button
+          onClick={() => setIsCreateOpen(true)}
+          aria-label="Tạo bài viết"
+          className="p-2"
+        >
+          <Plus size={25} />
+        </button>
+        <Link to="/activity" aria-label="Hoạt động" className="p-2">
+          <Heart size={25} />
         </Link>
-        <Link to="/profile" className="text-xl" aria-label="Trang cá nhân">
-          ♙
+        <Link to="/profile" aria-label="Trang cá nhân" className="p-2">
+          <UserRound size={25} />
         </Link>
       </nav>
 

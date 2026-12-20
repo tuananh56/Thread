@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { AtSign, LockKeyhole, LoaderCircle, ArrowRight } from "lucide-react";
 import AuthLayout from "../../components/Auth/AuthLayout";
 import { loginUser } from "../../services/authService";
 
@@ -49,7 +50,6 @@ const Login = () => {
     }
 
     setErrors(newErrors);
-
     return Object.keys(newErrors).length === 0;
   };
 
@@ -72,7 +72,6 @@ const Login = () => {
         return;
       }
 
-      // Hỗ trợ một số cấu trúc response thường gặp.
       const token =
         result.token ||
         result.access_token ||
@@ -115,92 +114,160 @@ const Login = () => {
 
   return (
     <AuthLayout>
-      <div className="bg-white shadow-sm p-7 border border-gray-200 rounded-2xl">
-        <h1 className="mb-2 font-bold text-2xl text-center">Đăng nhập</h1>
+      <div className="bg-white mx-auto px-6 sm:px-9 py-8 w-full max-w-[400px]">
+        {/* Logo */}
+        <div className="flex justify-center mb-8">
+          <svg
+            viewBox="0 0 24 24"
+            className="w-12 h-12 text-black"
+            fill="currentColor"
+            aria-label="Threads"
+          >
+            <path d="M12.186 0C5.8 0 1.1 4.7 1.1 11.2c0 6.6 4.4 11.7 10.8 11.7 5.7 0 9.5-3.6 9.5-8.7 0-4.7-3-7.5-7.6-7.5-2.8 0-4.9 1.4-5.8 3.8l2.5 1.1c.6-1.5 1.7-2.3 3.3-2.3 2.7 0 4.2 1.8 4.2 4.9 0 3.6-2.2 5.9-6.1 5.9-4.7 0-7.8-3.6-7.8-8.9 0-5.2 3.3-8.7 8.2-8.7 3.3 0 5.6 1.4 6.8 4.2l2.5-1.2C19.9 1.9 16.7 0 12.186 0Z" />
+          </svg>
+        </div>
+
+        <h1 className="mb-2 font-bold text-black text-2xl text-center tracking-tight">
+          Đăng nhập
+        </h1>
+
+        <p className="mb-7 text-gray-500 text-sm text-center">
+          Đăng nhập để kết nối với mọi người trên Threads.
+        </p>
+
+        {/* Thông báo xác minh */}
         {isVerified && (
-          <p className="mb-5 text-green-600 text-sm text-center">
+          <div className="bg-green-50 mb-5 px-4 py-3 rounded-xl text-green-700 text-sm text-center">
             Đã xác minh tài khoản thành công. Vui lòng đăng nhập.
-          </p>
+          </div>
         )}
 
         {message && (
-          <p className="mb-5 text-green-600 text-sm text-center">{message}</p>
+          <div className="bg-green-50 mb-5 px-4 py-3 rounded-xl text-green-700 text-sm text-center">
+            {message}
+          </div>
         )}
-        <p className="mb-7 text-gray-500 text-sm text-center">
-          Chào mừng bạn quay trở lại Threads.
-        </p>
 
+        {/* Lỗi API */}
         {apiError && (
-          <div className="bg-red-50 mb-4 p-3 rounded-lg text-red-600 text-sm">
+          <div className="bg-red-50 mb-5 px-4 py-3 border border-red-100 rounded-xl text-red-600 text-sm">
             {apiError}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Email */}
           <div>
-            <label className="block mb-1 font-medium text-sm">Email</label>
+            <label
+              htmlFor="email"
+              className="block mb-2 font-medium text-gray-800 text-sm"
+            >
+              Email
+            </label>
 
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="Nhập email của bạn"
-              className={`w-full rounded-lg border px-4 py-3 text-sm outline-none transition focus:border-black ${
-                errors.email ? "border-red-500" : "border-gray-300"
+            <div
+              className={`flex items-center rounded-xl border bg-[#fafafa] px-4 transition focus-within:border-black focus-within:bg-white ${
+                errors.email ? "border-red-500" : "border-gray-200"
               }`}
-            />
+            >
+              <AtSign size={18} className="text-gray-400 shrink-0" />
+
+              <input
+                id="email"
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="Nhập email của bạn"
+                autoComplete="email"
+                className="bg-transparent px-3 py-3.5 outline-none w-full text-black placeholder:text-gray-400 text-sm"
+              />
+            </div>
 
             {errors.email && (
-              <p className="mt-1 text-red-500 text-xs">{errors.email}</p>
+              <p className="mt-1.5 text-red-500 text-xs">{errors.email}</p>
             )}
           </div>
 
+          {/* Password */}
           <div>
-            <label className="block mb-1 font-medium text-sm">Mật khẩu</label>
+            <div className="flex justify-between items-center mb-2">
+              <label
+                htmlFor="password"
+                className="block font-medium text-gray-800 text-sm"
+              >
+                Mật khẩu
+              </label>
 
-            <input
-              type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="Nhập mật khẩu"
-              className={`w-full rounded-lg border px-4 py-3 text-sm outline-none transition focus:border-black ${
-                errors.password ? "border-red-500" : "border-gray-300"
+              <Link
+                to="/forgot-password"
+                className="font-medium text-gray-500 hover:text-black text-xs hover:underline transition"
+              >
+                Quên mật khẩu?
+              </Link>
+            </div>
+
+            <div
+              className={`flex items-center rounded-xl border bg-[#fafafa] px-4 transition focus-within:border-black focus-within:bg-white ${
+                errors.password ? "border-red-500" : "border-gray-200"
               }`}
-            />
+            >
+              <LockKeyhole size={18} className="text-gray-400 shrink-0" />
+
+              <input
+                id="password"
+                type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="Nhập mật khẩu"
+                autoComplete="current-password"
+                className="bg-transparent px-3 py-3.5 outline-none w-full text-black placeholder:text-gray-400 text-sm"
+              />
+            </div>
 
             {errors.password && (
-              <p className="mt-1 text-red-500 text-xs">{errors.password}</p>
+              <p className="mt-1.5 text-red-500 text-xs">{errors.password}</p>
             )}
           </div>
 
+          {/* Submit */}
           <button
             type="submit"
             disabled={loading}
-            className="bg-black hover:bg-gray-800 disabled:opacity-60 py-3 rounded-full w-full font-semibold text-white transition disabled:cursor-not-allowed"
+            className="flex justify-center items-center gap-2 bg-black hover:bg-[#262626] disabled:opacity-60 mt-2 py-3.5 rounded-full w-full font-semibold text-white text-sm transition disabled:cursor-not-allowed"
           >
-            {loading ? "Đang đăng nhập..." : "Đăng nhập"}
+            {loading ? (
+              <>
+                <LoaderCircle size={17} className="animate-spin" />
+                Đang đăng nhập...
+              </>
+            ) : (
+              <>
+                Đăng nhập
+                <ArrowRight size={17} />
+              </>
+            )}
           </button>
         </form>
 
-        <div className="mt-6 text-gray-500 text-sm text-center">
-          Chưa có tài khoản?{" "}
-          <Link
-            to="/register"
-            className="font-semibold text-black hover:underline"
-          >
-            Đăng ký
-          </Link>
+        {/* Register */}
+        <div className="mt-7 pt-6 border-gray-100 border-t text-center">
+          <p className="text-gray-500 text-sm">
+            Chưa có tài khoản?{" "}
+            <Link
+              to="/register"
+              className="font-semibold text-black hover:underline"
+            >
+              Đăng ký
+            </Link>
+          </p>
         </div>
-        <div className="text-right">
-          <Link
-            to="/forgot-password"
-            className="font-semibold text-gray-600 hover:text-black text-sm hover:underline underline-offset-4"
-          >
-            Quên mật khẩu?
-          </Link>
-        </div>
+
+        <p className="mt-8 text-gray-400 text-xs text-center leading-relaxed">
+          Bằng việc đăng nhập, bạn đồng ý với Điều khoản và Chính sách quyền
+          riêng tư của chúng tôi.
+        </p>
       </div>
     </AuthLayout>
   );

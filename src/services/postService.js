@@ -174,3 +174,61 @@ export const createPost = async (content) => {
 
   return response.data;
 };
+
+export const getPostById = async (postId, { signal } = {}) => {
+  const token = localStorage.getItem("token");
+
+  const response = await axios.get(`${API_URL}/posts/${postId}`, {
+    signal,
+    headers: {
+      Accept: "application/json",
+      ...(token && {
+        Authorization: `Bearer ${token}`,
+      }),
+    },
+  });
+
+  return response.data;
+};
+
+export const uploadMedia = async (files) => {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("Bạn cần đăng nhập để tải media.");
+  }
+
+  const fileList = Array.from(files || []);
+
+  if (fileList.length === 0) {
+    throw new Error("Vui lòng chọn ít nhất một file.");
+  }
+
+  const formData = new FormData();
+
+  fileList.forEach((file) => {
+    formData.append("media[]", file);
+  });
+
+  try {
+    const response = await axios.post(`${API_URL}/upload/media`, formData, {
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    console.log("UPLOAD SUCCESS:", response.data);
+
+    return response.data;
+  } catch (error) {
+    console.error("UPLOAD STATUS:", error.response?.status);
+    console.error(
+      "UPLOAD RESPONSE:",
+      JSON.stringify(error.response?.data, null, 2),
+    );
+    console.error("UPLOAD MESSAGE:", error.message);
+
+    throw error;
+  }
+};

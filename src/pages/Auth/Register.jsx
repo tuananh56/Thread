@@ -1,10 +1,16 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
+import {
+  AtSign,
+  UserRound,
+  LockKeyhole,
+  LoaderCircle,
+  CheckCircle2,
+} from "lucide-react";
 import AuthLayout from "../../components/Auth/AuthLayout";
 import { registerUser } from "../../services/authService";
 
 const Register = () => {
-  // const navigate = useNavigate();
   const [formData, setFormData] = useState({
     displayName: "",
     email: "",
@@ -37,23 +43,26 @@ const Register = () => {
     const newErrors = {};
 
     if (!formData.displayName.trim()) {
-      newErrors.displayName = "Vui lòng nhập tên hiển thị";
+      newErrors.displayName = "Vui lòng nhập tên hiển thị.";
     }
 
     if (!formData.email.trim()) {
-      newErrors.email = "Vui lòng nhập email";
+      newErrors.email = "Vui lòng nhập email.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = "Email không hợp lệ.";
     }
 
     if (formData.password.length < 8) {
-      newErrors.password = "Mật khẩu phải có ít nhất 8 ký tự";
+      newErrors.password = "Mật khẩu phải có ít nhất 8 ký tự.";
     }
 
-    if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = "Mật khẩu xác nhận không khớp";
+    if (!formData.confirmPassword) {
+      newErrors.confirmPassword = "Vui lòng xác nhận mật khẩu.";
+    } else if (formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword = "Mật khẩu xác nhận không khớp.";
     }
 
     setErrors(newErrors);
-
     return Object.keys(newErrors).length === 0;
   };
 
@@ -78,15 +87,22 @@ const Register = () => {
       if (result.success) {
         setSuccess(true);
       } else {
-        setApiError(result.message || "Đăng ký thất bại");
-      } 
+        setApiError(result.message || "Đăng ký thất bại.");
+      }
     } catch (error) {
       const responseData = error.response?.data;
 
-      console.error("REGISTER ERROR:", responseData);
+      console.error("REGISTER ERROR:", responseData || error);
+
+      const serverErrors = responseData?.errors;
+      const firstError = serverErrors
+        ? Object.values(serverErrors).flat()[0]
+        : null;
 
       setApiError(
-        responseData?.message || "Có lỗi xảy ra khi đăng ký. Vui lòng thử lại.",
+        firstError ||
+          responseData?.message ||
+          "Có lỗi xảy ra khi đăng ký. Vui lòng thử lại.",
       );
     } finally {
       setLoading(false);
@@ -94,60 +110,57 @@ const Register = () => {
   };
 
   const inputClass = (field) =>
-    `w-full h-[52px] px-4 rounded-xl border bg-[#fafafa] text-[15px] outline-none transition-all duration-200 placeholder:text-gray-400 focus:bg-white focus:border-black focus:ring-2 focus:ring-black/5 ${
-      errors[field] ? "border-red-400" : "border-gray-200 hover:border-gray-400"
+    `w-full bg-transparent px-3 py-3.5 text-sm text-black outline-none placeholder:text-gray-400 ${
+      errors[field] ? "border-red-500" : ""
+    }`;
+
+  const wrapperClass = (field) =>
+    `flex items-center rounded-xl border bg-[#fafafa] px-4 transition focus-within:border-black focus-within:bg-white ${
+      errors[field] ? "border-red-500" : "border-gray-200"
     }`;
 
   return (
     <AuthLayout>
-      <div className="bg-white shadow-[0_4px_30px_rgba(0,0,0,0.03)] p-7 sm:p-9 border border-gray-200 rounded-[28px]">
-        {/* Heading */}
-        <div className="mb-8 text-center">
-          <div className="flex justify-center items-center bg-black mx-auto mb-5 rounded-full w-14 h-14 font-bold text-white text-3xl">
-            @
-          </div>
-
-          <h1 className="font-bold text-[28px] tracking-tight">
-            Tạo tài khoản
-          </h1>
-
-          <p className="mt-2 text-gray-500 text-sm leading-relaxed">
-            Tạo tài khoản để kết nối và chia sẻ những điều bạn quan tâm.
-          </p>
+      <div className="bg-white mx-auto px-6 sm:px-9 py-8 w-full max-w-[400px]">
+        {/* Logo */}
+        <div className="flex justify-center mb-8">
+          <svg
+            viewBox="0 0 24 24"
+            className="w-12 h-12 text-black"
+            fill="currentColor"
+            aria-label="Threads"
+          >
+            <path d="M12.186 0C5.8 0 1.1 4.7 1.1 11.2c0 6.6 4.4 11.7 10.8 11.7 5.7 0 9.5-3.6 9.5-8.7 0-4.7-3-7.5-7.6-7.5-2.8 0-4.9 1.4-5.8 3.8l2.5 1.1c.6-1.5 1.7-2.3 3.3-2.3 2.7 0 4.2 1.8 4.2 4.9 0 3.6-2.2 5.9-6.1 5.9-4.7 0-7.8-3.6-7.8-8.9 0-5.2 3.3-8.7 8.2-8.7 3.3 0 5.6 1.4 6.8 4.2l2.5-1.2C19.9 1.9 16.7 0 12.186 0Z" />
+          </svg>
         </div>
 
-        {/* Success Notification */}
+        <h1 className="font-bold text-black text-2xl text-center tracking-tight">
+          Tạo tài khoản
+        </h1>
+
+        <p className="mt-2 mb-7 text-gray-500 text-sm text-center leading-relaxed">
+          Tham gia Threads để kết nối và chia sẻ những điều bạn quan tâm.
+        </p>
+
+        {/* Success */}
         {success && (
           <div
             role="status"
             aria-live="polite"
-            className="flex gap-3 bg-green-50 mb-6 p-4 border border-green-200 rounded-2xl"
+            className="flex gap-3 bg-green-50 mb-5 p-4 border border-green-100 rounded-xl"
           >
-            <div className="flex justify-center items-center bg-green-100 rounded-full w-9 h-9 shrink-0">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                className="w-5 h-5 text-green-600"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="m5 12 4 4L19 6"
-                />
-              </svg>
-            </div>
+            <CheckCircle2
+              size={21}
+              className="mt-0.5 text-green-600 shrink-0"
+            />
 
             <div>
-              <h3 className="font-semibold text-green-800 text-sm">
+              <p className="font-semibold text-green-800 text-sm">
                 Đăng ký thành công!
-              </h3>
-
+              </p>
               <p className="mt-1 text-green-700 text-sm leading-relaxed">
-                Chúng tôi đã gửi một liên kết xác thực tới email của bạn. Vui
-                lòng kiểm tra email để xác thực tài khoản.
+                Chúng tôi đã gửi liên kết xác thực tới email của bạn. Vui lòng
+                kiểm tra hộp thư để xác minh tài khoản.
               </p>
             </div>
           </div>
@@ -155,90 +168,126 @@ const Register = () => {
 
         {/* API Error */}
         {apiError && (
-          <div className="bg-red-50 mb-6 p-4 border border-red-200 rounded-xl">
-            <p className="text-red-600 text-sm">{apiError}</p>
+          <div
+            role="alert"
+            className="bg-red-50 mb-5 px-4 py-3 border border-red-100 rounded-xl text-red-600 text-sm"
+          >
+            {apiError}
           </div>
         )}
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {/* Display name */}
           <div>
-            <label className="block mb-2 font-semibold text-sm">
+            <label
+              htmlFor="displayName"
+              className="block mb-2 font-medium text-gray-800 text-sm"
+            >
               Tên hiển thị
             </label>
 
-            <input
-              type="text"
-              name="displayName"
-              value={formData.displayName}
-              onChange={handleChange}
-              placeholder="Nhập tên của bạn"
-              className={inputClass("displayName")}
-              autoComplete="name"
-            />
+            <div className={wrapperClass("displayName")}>
+              <UserRound size={18} className="text-gray-400 shrink-0" />
+              <input
+                id="displayName"
+                type="text"
+                name="displayName"
+                value={formData.displayName}
+                onChange={handleChange}
+                placeholder="Nhập tên của bạn"
+                autoComplete="name"
+                className={inputClass("displayName")}
+              />
+            </div>
 
             {errors.displayName && (
-              <p className="mt-2 text-red-500 text-xs">{errors.displayName}</p>
+              <p className="mt-1.5 text-red-500 text-xs">
+                {errors.displayName}
+              </p>
             )}
           </div>
 
           {/* Email */}
           <div>
-            <label className="block mb-2 font-semibold text-sm">Email</label>
+            <label
+              htmlFor="email"
+              className="block mb-2 font-medium text-gray-800 text-sm"
+            >
+              Email
+            </label>
 
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="name@example.com"
-              className={inputClass("email")}
-              autoComplete="email"
-            />
+            <div className={wrapperClass("email")}>
+              <AtSign size={18} className="text-gray-400 shrink-0" />
+              <input
+                id="email"
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="name@example.com"
+                autoComplete="email"
+                className={inputClass("email")}
+              />
+            </div>
 
             {errors.email && (
-              <p className="mt-2 text-red-500 text-xs">{errors.email}</p>
+              <p className="mt-1.5 text-red-500 text-xs">{errors.email}</p>
             )}
           </div>
 
           {/* Password */}
           <div>
-            <label className="block mb-2 font-semibold text-sm">Mật khẩu</label>
+            <label
+              htmlFor="password"
+              className="block mb-2 font-medium text-gray-800 text-sm"
+            >
+              Mật khẩu
+            </label>
 
-            <input
-              type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="Tối thiểu 8 ký tự"
-              className={inputClass("password")}
-              autoComplete="new-password"
-            />
+            <div className={wrapperClass("password")}>
+              <LockKeyhole size={18} className="text-gray-400 shrink-0" />
+              <input
+                id="password"
+                type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="Tối thiểu 8 ký tự"
+                autoComplete="new-password"
+                className={inputClass("password")}
+              />
+            </div>
 
             {errors.password && (
-              <p className="mt-2 text-red-500 text-xs">{errors.password}</p>
+              <p className="mt-1.5 text-red-500 text-xs">{errors.password}</p>
             )}
           </div>
 
           {/* Confirm password */}
           <div>
-            <label className="block mb-2 font-semibold text-sm">
+            <label
+              htmlFor="confirmPassword"
+              className="block mb-2 font-medium text-gray-800 text-sm"
+            >
               Xác nhận mật khẩu
             </label>
 
-            <input
-              type="password"
-              name="confirmPassword"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              placeholder="Nhập lại mật khẩu"
-              className={inputClass("confirmPassword")}
-              autoComplete="new-password"
-            />
+            <div className={wrapperClass("confirmPassword")}>
+              <LockKeyhole size={18} className="text-gray-400 shrink-0" />
+              <input
+                id="confirmPassword"
+                type="password"
+                name="confirmPassword"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                placeholder="Nhập lại mật khẩu"
+                autoComplete="new-password"
+                className={inputClass("confirmPassword")}
+              />
+            </div>
 
             {errors.confirmPassword && (
-              <p className="mt-2 text-red-500 text-xs">
+              <p className="mt-1.5 text-red-500 text-xs">
                 {errors.confirmPassword}
               </p>
             )}
@@ -248,13 +297,18 @@ const Register = () => {
           <button
             type="submit"
             disabled={loading || success}
-            className="bg-black hover:bg-[#262626] disabled:opacity-50 mt-2 rounded-full w-full h-[52px] font-semibold text-[15px] text-white active:scale-[0.99] transition-all duration-200 disabled:cursor-not-allowed"
+            className="flex justify-center items-center gap-2 bg-black hover:bg-[#262626] disabled:opacity-60 mt-2 py-3.5 rounded-full w-full font-semibold text-white text-sm transition disabled:cursor-not-allowed"
           >
-            {loading
-              ? "Đang tạo tài khoản..."
-              : success
-                ? "Đã gửi email xác thực"
-                : "Đăng ký"}
+            {loading ? (
+              <>
+                <LoaderCircle size={17} className="animate-spin" />
+                Đang tạo tài khoản...
+              </>
+            ) : success ? (
+              "Đã gửi email xác thực"
+            ) : (
+              "Đăng ký"
+            )}
           </button>
         </form>
 
@@ -264,18 +318,18 @@ const Register = () => {
             Đã có tài khoản?{" "}
             <Link
               to="/login"
-              className="font-semibold text-black hover:underline underline-offset-4"
+              className="font-semibold text-black hover:underline"
             >
               Đăng nhập
             </Link>
           </p>
         </div>
-      </div>
 
-      <p className="mt-6 px-4 text-gray-400 text-xs text-center leading-relaxed">
-        Bằng việc đăng ký, bạn đồng ý với các điều khoản và chính sách sử dụng
-        của chúng tôi.
-      </p>
+        <p className="mt-8 text-gray-400 text-xs text-center leading-relaxed">
+          Bằng việc đăng ký, bạn đồng ý với Điều khoản và Chính sách quyền riêng
+          tư của chúng tôi.
+        </p>
+      </div>
     </AuthLayout>
   );
 };

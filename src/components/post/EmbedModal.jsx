@@ -5,15 +5,12 @@ const EmbedModal = ({ post, onClose }) => {
   const [copied, setCopied] = useState(false);
 
   const username =
-    post.user?.username ||
-    post.author?.username ||
-    post.username ||
-    "user";
+    post.user?.username || post.author?.username || post.username || "user";
 
   const postId = post.id;
 
   const embedCode = useMemo(() => {
-    const embedUrl = `${window.location.origin}/${username}/post/${postId}/embed`;
+    const embedUrl = `${window.location.origin}/Thread/${username}/post/${postId}/embed`;
 
     return `<iframe
   src="${embedUrl}"
@@ -27,7 +24,9 @@ const EmbedModal = ({ post, onClose }) => {
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(embedCode);
+      const embedUrl = `${window.location.origin}/Thread/${username}/post/${postId}/embed`;
+
+      await navigator.clipboard.writeText(embedUrl);
       setCopied(true);
 
       setTimeout(() => {
