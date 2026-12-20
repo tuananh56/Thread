@@ -1,3 +1,5 @@
+import CreatePostModal from "../../components/post/CreatePostModal";
+import PostCard from "../../components/post/PostCard";
 import { getPostsFeed } from "../../services/postService";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -16,6 +18,7 @@ const Home = () => {
   const [activeTab, setActiveTab] = useState("all");
   const [page, setPage] = useState(1);
 
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [topics, setTopics] = useState([]);
   const [users, setUsers] = useState([]);
   const [pagination, setPagination] = useState({
@@ -120,8 +123,9 @@ const Home = () => {
     return () => controller.abort();
   }, [debouncedKeyword, page, searchRetry]);
 
-
   // Tải bảng tin khi không có từ khóa tìm kiếm
+
+  // Tải bảng tin For you
   useEffect(() => {
     if (debouncedKeyword) {
       setFeedLoading(false);
@@ -147,6 +151,7 @@ const Home = () => {
         }
 
         const payload = result.data ?? result;
+
         const postCollection =
           payload.posts ??
           payload.data?.posts ??
@@ -154,7 +159,30 @@ const Home = () => {
           payload.items ??
           payload;
 
-        setPosts(getList(postCollection));
+        const newPosts = getList(postCollection);
+
+        // Trang đầu thay thế dữ liệu.
+        // Các trang tiếp theo nối dữ liệu mới.
+        setPosts((previousPosts) => {
+          if (feedPage === 1) {
+            return newPosts;
+          }
+
+          const existingIds = new Set(
+            previousPosts.map((post) => post.id).filter((id) => id != null),
+          );
+
+          const uniqueNewPosts = newPosts.filter((post) => {
+            if (post.id == null) return true;
+
+            if (existingIds.has(post.id)) return false;
+
+            existingIds.add(post.id);
+            return true;
+          });
+
+          return [...previousPosts, ...uniqueNewPosts];
+        });
 
         const meta =
           payload.meta ??
@@ -163,9 +191,7 @@ const Home = () => {
           payload.data?.meta ??
           payload;
 
-        setFeedLastPage(
-          Number(meta.last_page ?? meta.lastPage ?? 1) || 1,
-        );
+        setFeedLastPage(Number(meta.last_page ?? meta.lastPage ?? 1) || 1);
       } catch (err) {
         if (
           err.name === "CanceledError" ||
@@ -176,12 +202,16 @@ const Home = () => {
         }
 
         console.error("FEED ERROR:", err.response?.data || err);
+
         setFeedError(
           err.response?.data?.message ||
             err.message ||
             "Không thể tải bảng tin.",
         );
-        setPosts([]);
+
+        if (feedPage === 1) {
+          setPosts([]);
+        }
       } finally {
         if (!controller.signal.aborted) {
           setFeedLoading(false);
@@ -190,6 +220,7 @@ const Home = () => {
     };
 
     fetchFeed();
+
     return () => controller.abort();
   }, [debouncedKeyword, feedPage, feedRetry]);
 
@@ -219,29 +250,29 @@ const Home = () => {
   const getAvatar = (user) =>
     user.avatar_url || user.avatar || user.profile_picture || "";
 
-  const getPostAuthor = (post) => post.user || post.author || post.owner || {};
+  // const getPostAuthor = (post) => post.user || post.author || post.owner || {};
 
-  const getPostContent = (post) => post.content || post.body || post.text || "";
+  // const getPostContent = (post) => post.content || post.body || post.text || "";
 
-  const getPostAvatar = (post) => {
-    const author = getPostAuthor(post);
+  // const getPostAvatar = (post) => {
+  //   const author = getPostAuthor(post);
 
-    return author.avatar_url || author.avatar || author.profile_picture || "";
-  };
+  //   return author.avatar_url || author.avatar || author.profile_picture || "";
+  // };
 
-  const getPostImages = (post) => {
-    const media = post.media || post.images || post.attachments || [];
+  // const getPostImages = (post) => {
+  //   const media = post.media || post.images || post.attachments || [];
 
-    if (!Array.isArray(media)) return [];
+  //   if (!Array.isArray(media)) return [];
 
-    return media
-      .map((item) =>
-        typeof item === "string"
-          ? item
-          : item.url || item.media_url || item.original_url,
-      )
-      .filter(Boolean);
-  };
+  //   return media
+  //     .map((item) =>
+  //       typeof item === "string"
+  //         ? item
+  //         : item.url || item.media_url || item.original_url,
+  //     )
+  //     .filter(Boolean);
+  // };
 
   return (
     <div className="bg-white min-h-screen text-black">
@@ -271,6 +302,14 @@ const Home = () => {
               >
                 <span className="text-xl">⌕</span>
                 Tìm kiếm
+              </button>
+
+              <button
+                onClick={() => setIsCreateOpen(true)}
+                className="flex items-center gap-4 hover:bg-gray-100 px-4 py-3 rounded-xl w-full text-gray-600 transition"
+              >
+                <span className="text-xl">＋</span>
+                Tạo bài viết
               </button>
 
               <Link
@@ -381,7 +420,7 @@ const Home = () => {
             <section className="px-5">
               {!debouncedKeyword && (
                 <section>
-                  {feedLoading && (
+                  {feedLoading && posts.length === 0 && (
                     <div className="space-y-5 py-8">
                       {[1, 2, 3].map((item) => (
                         <div key={item} className="flex gap-3 animate-pulse">
@@ -417,97 +456,11 @@ const Home = () => {
                     </div>
                   )}
 
-                  {!feedLoading && !feedError && posts.length > 0 && (
+                  {posts.length > 0 && (
                     <div className="divide-y divide-gray-100">
-                      {posts.map((post, index) => {
-                        const author = getPostAuthor(post);
-                        const images = getPostImages(post);
-
-                        return (
-                          <article key={post.id || index} className="px-5 py-5">
-                            <div className="flex gap-3">
-                              <div className="bg-gray-100 rounded-full w-10 h-10 overflow-hidden shrink-0">
-                                {getPostAvatar(post) ? (
-                                  <img
-                                    src={getPostAvatar(post)}
-                                    alt="Avatar"
-                                    className="w-full h-full object-cover"
-                                  />
-                                ) : (
-                                  <div className="flex justify-center items-center h-full">
-                                    ♙
-                                  </div>
-                                )}
-                              </div>
-
-                              <div className="flex-1 min-w-0">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="font-semibold text-sm">
-                                    {author.name ||
-                                      author.display_name ||
-                                      author.username ||
-                                      "Người dùng"}
-                                  </span>
-
-                                  {author.username && (
-                                    <span className="text-gray-500 text-sm">
-                                      @{author.username.replace(/^@/, "")}
-                                    </span>
-                                  )}
-
-                                  {post.created_at && (
-                                    <span className="text-gray-400 text-xs">
-                                      ·{" "}
-                                      {new Date(
-                                        post.created_at,
-                                      ).toLocaleDateString("vi-VN")}
-                                    </span>
-                                  )}
-                                </div>
-
-                                {getPostContent(post) && (
-                                  <p className="mt-2 text-sm break-words leading-6 whitespace-pre-wrap">
-                                    {getPostContent(post)}
-                                  </p>
-                                )}
-
-                                {images.length > 0 && (
-                                  <div
-                                    className={`grid gap-1 mt-3 overflow-hidden rounded-xl ${
-                                      images.length > 1
-                                        ? "grid-cols-2"
-                                        : "grid-cols-1"
-                                    }`}
-                                  >
-                                    {images
-                                      .slice(0, 4)
-                                      .map((image, imageIndex) => (
-                                        <img
-                                          key={imageIndex}
-                                          src={image}
-                                          alt="Ảnh bài viết"
-                                          loading="lazy"
-                                          className="rounded-lg w-full max-h-[400px] object-cover"
-                                        />
-                                      ))}
-                                  </div>
-                                )}
-
-                                <div className="flex items-center gap-7 mt-4 text-gray-500 text-sm">
-                                  <span>
-                                    ♡ {post.likes_count ?? post.likes ?? 0}
-                                  </span>
-                                  <span>
-                                    ◯{" "}
-                                    {post.comments_count ?? post.comments ?? 0}
-                                  </span>
-                                  <span>↗</span>
-                                </div>
-                              </div>
-                            </div>
-                          </article>
-                        );
-                      })}
+                      {posts.map((post, index) => (
+                        <PostCard key={post.id || index} post={post} />
+                      ))}
                     </div>
                   )}
 
@@ -731,6 +684,18 @@ const Home = () => {
           ♙
         </Link>
       </nav>
+
+      {/* CREATE POST MODAL */}
+      {isCreateOpen && (
+        <CreatePostModal
+          currentUser={currentUser}
+          onClose={() => setIsCreateOpen(false)}
+          onSuccess={() => {
+            setFeedPage(1);
+            setFeedRetry((prev) => prev + 1);
+          }}
+        />
+      )}
     </div>
   );
 };

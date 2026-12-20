@@ -81,3 +81,19 @@ export const resetPassword = async (data) => {
 
   return response.data;
 };
+export const getProfile = async () => {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("Bạn cần đăng nhập.");
+  }
+
+  const response = await axios.get(`${API_URL}/auth/user`, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+};
