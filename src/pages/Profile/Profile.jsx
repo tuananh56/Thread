@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getProfile } from "../../services/authService";
+import { getProfile, uploadAvatar } from "../../services/authService";
 import {
   CalendarDays,
   Link as LinkIcon,
@@ -16,6 +16,7 @@ import {
   Repeat2,
   RefreshCw,
   Plus,
+  Camera,
 } from "lucide-react";
 
 const Profile = () => {
@@ -24,6 +25,11 @@ const Profile = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [previewAvatar, setPreviewAvatar] = useState("");
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarMessage, setAvatarMessage] = useState("");
 
   // Lấy thông tin hồ sơ từ API
   useEffect(() => {
@@ -71,6 +77,86 @@ const Profile = () => {
   // Thử tải lại dữ liệu
   const handleRetry = () => {
     setReloadKey((prev) => prev + 1);
+  };
+
+  // Chọn ảnh đại diện
+  const handleAvatarChange = (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    setAvatarMessage("");
+
+    // Chỉ chấp nhận file ảnh
+    if (!file.type.startsWith("image/")) {
+      setAvatarMessage("Vui lòng chọn một file hình ảnh.");
+      event.target.value = "";
+      return;
+    }
+
+    // Giới hạn dung lượng 5MB
+    if (file.size > 5 * 1024 * 1024) {
+      setAvatarMessage("Ảnh không được vượt quá 5MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setAvatarFile(file);
+    setPreviewAvatar(URL.createObjectURL(file));
+  };
+
+  // Upload ảnh đại diện
+  const handleUploadAvatar = async () => {
+    if (!avatarFile || uploadingAvatar) return;
+
+    try {
+      setUploadingAvatar(true);
+      setAvatarMessage("");
+
+      const result = await uploadAvatar(avatarFile);
+
+      console.log("UPLOAD AVATAR RESPONSE:", result);
+
+      // Lấy URL ảnh từ phản hồi API
+      const newAvatarUrl = result?.data?.url;
+
+      if (!newAvatarUrl) {
+        throw new Error("API không trả về đường dẫn ảnh đại diện.");
+      }
+
+      // Cập nhật avatar ngay trên Profile
+      setProfile((prev) => ({
+        ...prev,
+        avatar_url: newAvatarUrl,
+      }));
+
+      // Đồng bộ thông tin người dùng trong localStorage
+      const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+
+      localStorage.setItem(
+        "user",
+        JSON.stringify({
+          ...storedUser,
+          avatar_url: newAvatarUrl,
+        }),
+      );
+
+      URL.revokeObjectURL(previewAvatar);
+
+      setPreviewAvatar("");
+      setAvatarFile(null);
+      setAvatarMessage("Cập nhật ảnh đại diện thành công.");
+    } catch (err) {
+      console.error("UPLOAD AVATAR ERROR:", err.response?.data || err);
+
+      setAvatarMessage(
+        err.response?.data?.message ||
+          err.message ||
+          "Không thể cập nhật ảnh đại diện.",
+      );
+    } finally {
+      setUploadingAvatar(false);
+    }
   };
 
   // Thông tin người dùng
@@ -287,21 +373,11 @@ const Profile = () => {
               <>
                 <section className="px-5 py-6 border-gray-100 border-b">
                   {/* NAME AND AVATAR */}
-                  <div className="flex justify-between items-start gap-4">
-                    <div className="flex-1 min-w-0">
-                      <h2 className="font-bold text-2xl truncate tracking-tight">
-                        {name}
-                      </h2>
-
-                      <p className="mt-1 text-gray-500 text-sm">
-                        @{username.replace(/^@/, "")}
-                      </p>
-                    </div>
-
-                    <div className="flex justify-center items-center bg-gray-100 rounded-full w-[84px] h-[84px] overflow-hidden shrink-0">
-                      {avatar ? (
+                  <div className="relative shrink-0">
+                    <div className="flex justify-center items-center bg-gray-100 rounded-full w-[84px] h-[84px] overflow-hidden">
+                      {previewAvatar || avatar ? (
                         <img
-                          src={avatar}
+                          src={previewAvatar || avatar}
                           alt={name}
                           className="w-full h-full object-cover"
                         />
@@ -309,14 +385,76 @@ const Profile = () => {
                         <UserRound size={38} className="text-gray-400" />
                       )}
                     </div>
+
+                    <label
+                      htmlFor="avatar-upload"
+                      title="Thay đổi ảnh đại diện"
+                      className="right-0 bottom-0 absolute flex justify-center items-center bg-black hover:bg-gray-700 border-2 border-white rounded-full w-8 h-8 text-white transition cursor-pointer"
+                    >
+                      <Camera size={15} />
+                    </label>
+
+                    <input
+                      id="avatar-upload"
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleAvatarChange}
+                    />
                   </div>
 
-                  {/* BIO */}
-                  {bio && (
-                    <p className="mt-5 text-sm leading-6 whitespace-pre-wrap">
-                      {bio}
-                    </p>
+                  {/* UPDATE AVATAR */}
+                  {(avatarFile || avatarMessage) && (
+                    <div className="mt-4">
+                      {avatarMessage && (
+                        <p className="mb-3 text-gray-600 text-sm">
+                          {avatarMessage}
+                        </p>
+                      )}
+
+                      {avatarFile && (
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={handleUploadAvatar}
+                            disabled={uploadingAvatar}
+                            className="bg-black hover:bg-gray-800 disabled:opacity-50 px-5 py-2 rounded-full font-semibold text-white text-sm transition"
+                          >
+                            {uploadingAvatar
+                              ? "Đang tải lên..."
+                              : "Lưu ảnh đại diện"}
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={uploadingAvatar}
+                            onClick={() => {
+                              URL.revokeObjectURL(previewAvatar);
+                              setPreviewAvatar("");
+                              setAvatarFile(null);
+                              setAvatarMessage("");
+                            }}
+                            className="hover:bg-gray-100 px-5 py-2 border rounded-full font-semibold text-sm transition"
+                          >
+                            Hủy
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   )}
+
+                  {/* BIO */}
+                  <div className="mt-5">
+                    {bio ? (
+                      <p className="text-sm leading-6 whitespace-pre-wrap">
+                        {bio}
+                      </p>
+                    ) : (
+                      <p className="text-gray-400 text-sm italic">
+                        Chưa có tiểu sử.
+                      </p>
+                    )}
+                  </div>
 
                   {/* LOCATION / WEBSITE / JOIN DATE */}
                   <div className="flex flex-wrap gap-x-4 gap-y-2 mt-4 text-gray-500 text-sm">

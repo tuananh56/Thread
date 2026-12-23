@@ -53,31 +53,24 @@ export const forgotPassword = async (email) => {
 };
 // Kiểm tra token đặt lại mật khẩu
 export const checkResetToken = async (token) => {
-  const response = await axios.get(
-    `${API_URL}/auth/reset-password/validate`,
-    {
-      params: { token },
-      headers: {
-        Accept: "application/json",
-      },
+  const response = await axios.get(`${API_URL}/auth/reset-password/validate`, {
+    params: { token },
+    headers: {
+      Accept: "application/json",
     },
-  );
+  });
 
   return response.data;
 };
 
 // Đặt lại mật khẩu
 export const resetPassword = async (data) => {
-  const response = await axios.post(
-    `${API_URL}/auth/reset-password`,
-    data,
-    {
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
+  const response = await axios.post(`${API_URL}/auth/reset-password`, data, {
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
     },
-  );
+  });
 
   return response.data;
 };
@@ -89,6 +82,25 @@ export const getProfile = async () => {
   }
 
   const response = await axios.get(`${API_URL}/auth/user`, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+}; // Upload ảnh đại diện
+export const uploadAvatar = async (file) => {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("Bạn cần đăng nhập.");
+  }
+
+  const formData = new FormData();
+  formData.append("avatar", file);
+
+  const response = await axios.post(`${API_URL}/upload/avatar`, formData, {
     headers: {
       Accept: "application/json",
       Authorization: `Bearer ${token}`,

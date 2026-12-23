@@ -65,8 +65,21 @@ const PostCard = ({ post, onReplySuccess }) => {
 
   const content = post.content || post.body || post.text || "";
 
-  const avatar =
-    author.avatar_url || author.avatar || author.profile_picture || "";
+  const currentUserAvatar =
+    currentUser?.avatar_url ||
+    currentUser?.avatar ||
+    currentUser?.profile_picture ||
+    currentUser?.photo_url ||
+    "";
+
+  const authorAvatar =
+    author.avatar_url ||
+    author.avatar ||
+    author.profile_picture ||
+    author.photo_url ||
+    "";
+
+  const avatar = isOwner ? currentUserAvatar || authorAvatar : authorAvatar;
 
   const mediaList = getMediaList(post);
 
@@ -85,7 +98,7 @@ const PostCard = ({ post, onReplySuccess }) => {
     <article
       id={`post-${post.id}`}
       data-post-id={post.id}
-      className="flex gap-3 p-4 border-gray-100 border-b"
+      className="flex gap-3 p-4"
     >
       {/* Avatar */}
       <div className="bg-gray-100 rounded-full w-10 h-10 overflow-hidden shrink-0">

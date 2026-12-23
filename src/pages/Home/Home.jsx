@@ -460,30 +460,35 @@ const Home = () => {
                   )}
 
                   {posts.length > 0 && (
-                    <div className="flex flex-col gap-4 py-5">
-                      {posts.map((post, index) => (
-                        <div
-                          key={post.id || index}
-                          className="bg-white shadow-sm hover:shadow-md p-4 border border-gray-200 rounded-2xl transition-shadow"
-                        >
-                          <PostCard
-                            post={post}
-                            onReplySuccess={(postId) => {
-                              setPosts((prevPosts) =>
-                                prevPosts.map((item) =>
-                                  String(item.id) === String(postId)
-                                    ? {
-                                        ...item,
-                                        replies_count:
-                                          Number(item.replies_count ?? 0) + 1,
-                                      }
-                                    : item,
-                                ),
-                              );
-                            }}
-                          />
+                    <div className="py-5">
+                      <div className="bg-white mx-auto border border-gray-200 rounded-xl w-full max-w-3xl overflow-hidden">
+                        <div className="max-h-[calc(100vh-100px)] overflow-y-auto scrollbar-hide">
+                          {posts.map((post, index) => (
+                            <div
+                              key={post.id || index}
+                              className="border-gray-200 border-b last:border-b-0"
+                            >
+                              <PostCard
+                                post={post}
+                                onReplySuccess={(postId) => {
+                                  setPosts((prevPosts) =>
+                                    prevPosts.map((item) =>
+                                      String(item.id) === String(postId)
+                                        ? {
+                                            ...item,
+                                            replies_count:
+                                              Number(item.replies_count ?? 0) +
+                                              1,
+                                          }
+                                        : item,
+                                    ),
+                                  );
+                                }}
+                              />
+                            </div>
+                          ))}
                         </div>
-                      ))}
+                      </div>
                     </div>
                   )}
 
