@@ -76,7 +76,7 @@ const VerifyEmail = () => {
               Đang xác minh email
             </h1>
 
-            <p className="mt-2 text-gray-500 text-sm leading-relaxed">
+            <p className="mt-2 text-sm leading-relaxed theme-muted">
               Vui lòng chờ trong giây lát. Chúng tôi đang xác minh tài khoản của
               bạn.
             </p>
@@ -94,7 +94,7 @@ const VerifyEmail = () => {
               Xác minh thất bại
             </h1>
 
-            <p className="mt-2 text-gray-500 text-sm leading-relaxed">
+            <p className="mt-2 text-sm leading-relaxed theme-muted">
               Liên kết xác minh đã hết hạn hoặc không hợp lệ. Vui lòng kiểm tra
               lại email hoặc đăng nhập nếu bạn đã xác minh tài khoản.
             </p>

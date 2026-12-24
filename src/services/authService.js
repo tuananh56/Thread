@@ -109,3 +109,34 @@ export const uploadAvatar = async (file) => {
 
   return response.data;
 };
+// Cập nhật thông tin hồ sơ
+export const updateProfile = async (data) => {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("Bạn cần đăng nhập.");
+  }
+
+  const formData = new FormData();
+
+  formData.append("_method", "PUT");
+
+  Object.entries(data).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      formData.append(key, value);
+    }
+  });
+
+  const response = await axios.post(
+    `${API_URL}/auth/profile`,
+    formData,
+    {
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return response.data;
+};

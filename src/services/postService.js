@@ -86,17 +86,32 @@ export const muteUser = async (userId) => {
 
   return response.data;
 };
-export const replyToPost = async (postId, content) => {
+export const replyToPost = async (postId, content, media = []) => {
   const token =
     localStorage.getItem("access_token") || localStorage.getItem("token");
 
   if (!token) {
-    throw new Error("Bạn cần đăng nhập lại để bình luận.");
+    throw new Error("Bạn cần đăng nhập để trả lời.");
   }
+
+  const text = content.trim();
+  const files = Array.from(media || []);
+
+  if (!text) {
+    throw new Error("Vui lòng nhập nội dung trả lời.");
+  }
+
+  const formData = new FormData();
+
+  formData.append("content", text);
+
+  files.forEach((file) => {
+    formData.append("media[]", file);
+  });
 
   const response = await axios.post(
     `${API_URL}/posts/${postId}/reply`,
-    { content },
+    formData,
     {
       headers: {
         Accept: "application/json",
@@ -147,30 +162,34 @@ export const getPostReplies = async ({ postId, page = 1, per_page = 10 }) => {
 
   return response.data;
 };
-export const createPost = async (content) => {
+export const createPost = async (content, media = []) => {
   const token = localStorage.getItem("token");
 
   if (!token) {
     throw new Error("Bạn cần đăng nhập để đăng bài.");
   }
 
-  if (!content.trim()) {
-    throw new Error("Nội dung bài viết không được để trống.");
+  const text = content.trim();
+  const files = Array.from(media || []);
+
+  if (!text) {
+    throw new Error("Vui lòng nhập nội dung bài viết.");
   }
 
-  const response = await axios.post(
-    `${API_URL}/posts`,
-    {
-      content: content.trim(),
+  const formData = new FormData();
+
+  formData.append("content", text);
+
+  files.forEach((file) => {
+    formData.append("media[]", file);
+  });
+
+  const response = await axios.post(`${API_URL}/posts`, formData, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
     },
-    {
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-    },
-  );
+  });
 
   return response.data;
 };
@@ -231,4 +250,49 @@ export const uploadMedia = async (files) => {
 
     throw error;
   }
+};
+export const updatePost = async (postId, content, mediaFile = null) => {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("Bạn cần đăng nhập.");
+  }
+
+  const text = content.trim();
+
+  if (!text) {
+    throw new Error("Vui lòng nhập nội dung bài viết.");
+  }
+
+  // Giữ cách cập nhật văn bản cũ khi không chọn media
+  if (!mediaFile) {
+    const response = await axios.put(
+      `${API_URL}/posts/${postId}`,
+      { content: text },
+      {
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    return response.data;
+  }
+
+  // Thử nghiệm cập nhật bài viết kèm file media
+  const formData = new FormData();
+
+  formData.append("_method", "PUT");
+  formData.append("content", text);
+  formData.append("media[]", mediaFile);
+
+  const response = await axios.post(`${API_URL}/posts/${postId}`, formData, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
 };

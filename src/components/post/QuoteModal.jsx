@@ -59,7 +59,7 @@ const QuoteModal = ({ post, onClose, onSubmit }) => {
           <button
             type="button"
             onClick={onClose}
-            className="hover:bg-gray-100 p-2 rounded-full text-gray-500"
+            className="hover:bg-gray-100 p-2 rounded-full theme-muted"
             aria-label="Close"
           >
             <X size={20} />
@@ -77,7 +77,7 @@ const QuoteModal = ({ post, onClose, onSubmit }) => {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="flex justify-center items-center w-full h-full font-semibold text-gray-500 text-sm">
+                <div className="flex justify-center items-center w-full h-full font-semibold text-sm theme-muted">
                   {displayName.charAt(0).toUpperCase()}
                 </div>
               )}
@@ -90,14 +90,14 @@ const QuoteModal = ({ post, onClose, onSubmit }) => {
                 placeholder="Quote this post..."
                 rows={4}
                 autoFocus
-                className="bg-transparent border-0 outline-none w-full text-gray-900 placeholder:text-gray-400 text-sm resize-none"
+                className="bg-transparent border-0 outline-none w-full text-gray-900 text-sm resize-none placeholder:theme-muted"
               />
 
               <button
                 type="button"
                 disabled
                 title="Chưa triển khai tải ảnh"
-                className="mt-2 p-2 rounded-full text-gray-400"
+                className="mt-2 p-2 rounded-full theme-muted"
               >
                 <ImagePlus size={19} />
               </button>
@@ -115,7 +115,7 @@ const QuoteModal = ({ post, onClose, onSubmit }) => {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="flex justify-center items-center h-full text-gray-500 text-xs">
+                  <div className="flex justify-center items-center h-full text-xs theme-muted">
                     {displayName.charAt(0).toUpperCase()}
                   </div>
                 )}
@@ -125,7 +125,7 @@ const QuoteModal = ({ post, onClose, onSubmit }) => {
                 <p className="font-semibold text-gray-900 text-sm truncate">
                   {displayName}
                 </p>
-                <p className="text-gray-500 text-xs truncate">
+                <p className="text-xs truncate theme-muted">
                   @{author}
                 </p>
               </div>
@@ -146,7 +146,7 @@ const QuoteModal = ({ post, onClose, onSubmit }) => {
 
           {/* FOOTER */}
           <div className="flex justify-between items-center mt-5 pt-4 border-gray-100 border-t">
-            <p className="text-gray-400 text-xs">
+            <p className="text-xs theme-muted">
               Nội dung bài viết được trích dẫn
             </p>
 

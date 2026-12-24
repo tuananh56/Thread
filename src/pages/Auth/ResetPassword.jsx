@@ -132,7 +132,7 @@ const ResetPassword = () => {
   };
 
   const inputClass = (field) =>
-    `w-full h-[52px] px-4 rounded-xl border bg-[#fafafa] text-[15px] outline-none transition-all duration-200 placeholder:text-gray-400 focus:bg-white focus:border-black focus:ring-2 focus:ring-black/5 ${
+    `w-full h-[52px] px-4 rounded-xl border bg-[#fafafa] text-[15px] outline-none transition-all duration-200 placeholder:theme-muted focus:bg-white focus:border-black focus:ring-2 focus:ring-black/5 ${
       errors[field] ? "border-red-400" : "border-gray-200 hover:border-gray-400"
     }`;
 
@@ -148,7 +148,7 @@ const ResetPassword = () => {
             Tạo mật khẩu mới
           </h1>
 
-          <p className="mt-2 text-gray-500 text-sm leading-relaxed">
+          <p className="mt-2 text-sm leading-relaxed theme-muted">
             Vui lòng nhập mật khẩu mới cho tài khoản của bạn.
           </p>
         </div>

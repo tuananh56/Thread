@@ -14,7 +14,7 @@ const AuthLayout = ({ children }) => {
         </div>
       </section>
 
-      <footer className="py-6 text-gray-400 text-xs text-center">
+      <footer className="py-6 text-xs text-center theme-muted">
         <p>© 2026 Threads Clone</p>
         <div className="flex justify-center gap-5 mt-2">
           <span>Điều khoản</span>

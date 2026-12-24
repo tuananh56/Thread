@@ -131,7 +131,7 @@ const Login = () => {
           Đăng nhập
         </h1>
 
-        <p className="mb-7 text-gray-500 text-sm text-center">
+        <p className="mb-7 text-sm text-center theme-muted">
           Đăng nhập để kết nối với mọi người trên Threads.
         </p>
 
@@ -170,7 +170,7 @@ const Login = () => {
                 errors.email ? "border-red-500" : "border-gray-200"
               }`}
             >
-              <AtSign size={18} className="text-gray-400 shrink-0" />
+              <AtSign size={18} className="theme-muted shrink-0" />
 
               <input
                 id="email"
@@ -180,7 +180,7 @@ const Login = () => {
                 onChange={handleChange}
                 placeholder="Nhập email của bạn"
                 autoComplete="email"
-                className="bg-transparent px-3 py-3.5 outline-none w-full text-black placeholder:text-gray-400 text-sm"
+                className="bg-transparent px-3 py-3.5 outline-none w-full text-black text-sm placeholder:theme-muted"
               />
             </div>
 
@@ -201,7 +201,7 @@ const Login = () => {
 
               <Link
                 to="/forgot-password"
-                className="font-medium text-gray-500 hover:text-black text-xs hover:underline transition"
+                className="font-medium hover:text-black text-xs hover:underline transition theme-muted"
               >
                 Quên mật khẩu?
               </Link>
@@ -212,7 +212,7 @@ const Login = () => {
                 errors.password ? "border-red-500" : "border-gray-200"
               }`}
             >
-              <LockKeyhole size={18} className="text-gray-400 shrink-0" />
+              <LockKeyhole size={18} className="theme-muted shrink-0" />
 
               <input
                 id="password"
@@ -222,7 +222,7 @@ const Login = () => {
                 onChange={handleChange}
                 placeholder="Nhập mật khẩu"
                 autoComplete="current-password"
-                className="bg-transparent px-3 py-3.5 outline-none w-full text-black placeholder:text-gray-400 text-sm"
+                className="bg-transparent px-3 py-3.5 outline-none w-full text-black text-sm placeholder:theme-muted"
               />
             </div>
 
@@ -253,7 +253,7 @@ const Login = () => {
 
         {/* Register */}
         <div className="mt-7 pt-6 border-gray-100 border-t text-center">
-          <p className="text-gray-500 text-sm">
+          <p className="text-sm theme-muted">
             Chưa có tài khoản?{" "}
             <Link
               to="/register"
@@ -264,7 +264,7 @@ const Login = () => {
           </p>
         </div>
 
-        <p className="mt-8 text-gray-400 text-xs text-center leading-relaxed">
+        <p className="mt-8 text-xs text-center leading-relaxed theme-muted">
           Bằng việc đăng nhập, bạn đồng ý với Điều khoản và Chính sách quyền
           riêng tư của chúng tôi.
         </p>

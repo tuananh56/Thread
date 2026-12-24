@@ -91,7 +91,7 @@ const ForgotPassword = () => {
             Đặt lại mật khẩu
           </h1>
 
-          <p className="mt-3 text-[15px] text-gray-500 leading-6">
+          <p className="mt-3 text-[15px] leading-6 theme-muted">
             Nhập email liên kết với tài khoản Threads của bạn. Chúng tôi sẽ gửi
             cho bạn hướng dẫn đặt lại mật khẩu.
           </p>
@@ -147,7 +147,7 @@ const ForgotPassword = () => {
                   : "border-gray-300 focus-within:border-black"
               }`}
             >
-              <AtSign size={19} className="text-gray-400 shrink-0" />
+              <AtSign size={19} className="theme-muted shrink-0" />
 
               <input
                 id="forgot-email"
@@ -157,7 +157,7 @@ const ForgotPassword = () => {
                 onChange={handleChange}
                 placeholder="name@example.com"
                 autoComplete="email"
-                className="bg-transparent outline-none w-full h-full text-[15px] placeholder:text-gray-400"
+                className="bg-transparent outline-none w-full h-full text-[15px] placeholder:theme-muted"
                 required
               />
             </div>
@@ -185,7 +185,7 @@ const ForgotPassword = () => {
         <div className="flex justify-center mt-8">
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 font-semibold text-black hover:text-gray-500 text-sm transition"
+            className="inline-flex items-center gap-2 font-semibold text-black text-sm transition hover:theme-muted"
           >
             <ArrowLeft size={17} />
             Quay lại đăng nhập
@@ -194,7 +194,7 @@ const ForgotPassword = () => {
 
         {/* FOOTER */}
         <div className="mt-14 text-center">
-          <p className="text-gray-400 text-xs">© 2026 Threads Clone</p>
+          <p className="text-xs theme-muted">© 2026 Threads Clone</p>
         </div>
       </div>
     </AuthLayout>

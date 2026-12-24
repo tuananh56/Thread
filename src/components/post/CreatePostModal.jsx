@@ -9,7 +9,7 @@ import {
   Globe,
   Trash2,
 } from "lucide-react";
-import { createPost, uploadMedia } from "../../services/postService";
+import { createPost } from "../../services/postService";
 
 const MAX_FILES = 10;
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
@@ -80,8 +80,10 @@ const CreatePostModal = ({ onClose, onSuccess, currentUser }) => {
   };
 
   const handleSubmit = async () => {
-    if (!content.trim() && files.length === 0) {
-      setError("Hãy nhập nội dung hoặc chọn media.");
+    if (loading) return;
+
+    if (!content.trim()) {
+      setError("Vui lòng nhập nội dung bài viết.");
       return;
     }
 
@@ -89,38 +91,27 @@ const CreatePostModal = ({ onClose, onSuccess, currentUser }) => {
       setLoading(true);
       setError("");
 
-      let mediaResult = null;
+      // Gửi trực tiếp nội dung và file ảnh/video
+      const result = await createPost(content, files);
 
-      // Upload media trước
-      if (files.length > 0) {
-        mediaResult = await uploadMedia(files);
-        console.log("Upload media result:", mediaResult);
+      console.log("CREATE POST RESPONSE:", result);
+
+      if (result?.success === false) {
+        throw new Error(result.message || "Không thể đăng bài viết.");
       }
-
-      // Chỉ tạo post bằng cách cũ khi chưa có media.
-      if (files.length > 0) {
-        setError(
-          "Upload media thành công hoặc đã được gửi. Cần xác nhận cấu trúc response và API tạo bài viết để đính kèm media.",
-        );
-
-        console.log(
-          "Cần xác minh cách API createPost nhận media:",
-          mediaResult,
-        );
-
-        return;
-      }
-
-      const result = await createPost(content);
-
-      console.log("Create post success:", result);
 
       setContent("");
       setFiles([]);
+
       onSuccess?.(result);
       onClose();
     } catch (err) {
-      console.error("Create post error:", err);
+      console.error("STATUS:", err.response?.status);
+
+      console.error(
+        "VALIDATION ERRORS:",
+        JSON.stringify(err.response?.data?.errors, null, 2),
+      );
 
       setError(
         err.response?.data?.message ||
@@ -141,10 +132,10 @@ const CreatePostModal = ({ onClose, onSuccess, currentUser }) => {
         }
       }}
     >
-      <div className="bg-white shadow-2xl rounded-2xl w-full max-w-[600px] max-h-[90vh] overflow-y-auto">
+      <div className="shadow-2xl rounded-2xl w-full max-w-[600px] max-h-[90vh] overflow-y-auto theme-modal">
         {/* Header */}
         <div className="relative flex justify-center items-center px-5 py-4 border-b">
-          <h2 className="font-semibold text-black">New thread</h2>
+          <h2 className="font-semibold">New thread</h2>
 
           <button
             onClick={onClose}
@@ -185,7 +176,7 @@ const CreatePostModal = ({ onClose, onSuccess, currentUser }) => {
                 placeholder="What's new?"
                 maxLength={500}
                 rows={5}
-                className="bg-transparent outline-none w-full text-[15px] placeholder:text-gray-400 resize-none"
+                className="bg-transparent outline-none w-full text-[15px] resize-none"
               />
 
               {/* Preview media */}
@@ -194,19 +185,20 @@ const CreatePostModal = ({ onClose, onSuccess, currentUser }) => {
                   {previews.map((item, index) => (
                     <div
                       key={`${item.file.name}-${index}`}
-                      className="relative bg-gray-100 rounded-xl overflow-hidden"
+                      className="relative border theme-border rounded-xl overflow-hidden theme-card"
                     >
                       {item.file.type.startsWith("image/") ? (
                         <img
                           src={item.url}
                           alt={item.file.name}
-                          className="w-full h-40 object-cover"
+                           className="block rounded-lg w-full h-40 object-cover"
                         />
                       ) : (
                         <video
                           src={item.url}
                           controls
-                          className="w-full h-40 object-cover"
+                          playsInline
+                          className="block rounded-lg w-full h-40 object-contain"
                         />
                       )}
 
@@ -247,13 +239,13 @@ const CreatePostModal = ({ onClose, onSuccess, currentUser }) => {
               />
 
               {/* Toolbar */}
-              <div className="flex items-center gap-4 mt-3 text-gray-500">
+              <div className="flex items-center gap-4 mt-3 theme-muted">
                 <button
                   type="button"
                   title="Add image / GIF / meme"
                   disabled={loading}
                   onClick={() => imageInputRef.current?.click()}
-                  className="disabled:opacity-40 hover:text-black"
+                  className="hover:opacity-70 disabled:opacity-40 transition"
                 >
                   <Image size={20} />
                 </button>
@@ -263,7 +255,7 @@ const CreatePostModal = ({ onClose, onSuccess, currentUser }) => {
                   title="Add video"
                   disabled={loading}
                   onClick={() => videoInputRef.current?.click()}
-                  className="disabled:opacity-40 hover:text-black"
+                  className="hover:opacity-70 disabled:opacity-40 transition"
                 >
                   <Film size={20} />
                 </button>
@@ -287,7 +279,7 @@ const CreatePostModal = ({ onClose, onSuccess, currentUser }) => {
 
               <button
                 type="button"
-                className="flex items-center gap-2 mt-5 mb-5 text-gray-500 hover:text-black text-sm"
+                className="flex items-center gap-2 mt-5 mb-5 hover:text-black text-sm theme-muted"
               >
                 <Plus size={16} />
                 Add to thread
@@ -298,7 +290,7 @@ const CreatePostModal = ({ onClose, onSuccess, currentUser }) => {
           <div className="py-4 border-t">
             <button
               type="button"
-              className="flex items-center gap-2 text-gray-500 text-sm"
+              className="flex items-center gap-2 text-sm theme-muted"
             >
               <Globe size={16} />
               Anyone can reply
@@ -309,14 +301,14 @@ const CreatePostModal = ({ onClose, onSuccess, currentUser }) => {
         </div>
 
         <div className="flex justify-between items-center px-5 py-4 border-t">
-          <span className="text-gray-400 text-xs">
+          <span className="text-xs theme-muted">
             {content.length}/500 · {files.length}/{MAX_FILES} media
           </span>
 
           <button
             onClick={handleSubmit}
-            disabled={loading || (!content.trim() && files.length === 0)}
-            className="bg-black hover:bg-gray-800 disabled:opacity-40 px-6 py-2 rounded-full font-semibold text-white text-sm"
+            disabled={loading || !content.trim()}
+            className="disabled:opacity-40 px-6 py-2 rounded-full font-semibold text-sm theme-button"
           >
             {loading ? "Uploading..." : "Post"}
           </button>

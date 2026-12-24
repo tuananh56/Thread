@@ -1,3 +1,4 @@
+import ThemeSettingsModal from "../../components/settings/ThemeSettingsModal";
 import CreatePostModal from "../../components/post/CreatePostModal";
 import PostCard from "../../components/post/PostCard";
 import { getPostsFeed } from "../../services/postService";
@@ -32,6 +33,7 @@ const Home = () => {
   const [page, setPage] = useState(1);
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [topics, setTopics] = useState([]);
   const [users, setUsers] = useState([]);
   const [pagination, setPagination] = useState({
@@ -266,10 +268,10 @@ const Home = () => {
   ];
 
   return (
-    <div className="box-border bg-white min-h-screen text-black">
+    <div className="box-border min-h-screen theme-surface">
       <div className="flex mx-auto max-w-[1260px] min-h-screen">
         {/* LEFT SIDEBAR */}
-        <aside className="hidden md:flex flex-col justify-between px-5 py-7 border-gray-100 border-r w-[245px] shrink-0">
+        <aside className="hidden md:flex flex-col justify-between px-5 py-7 theme-border border-r w-[245px] shrink-0">
           <div>
             <Link
               to="/home"
@@ -283,8 +285,8 @@ const Home = () => {
                 const Icon = item.icon;
                 const className = `flex w-full items-center gap-4 rounded-xl px-4 py-3.5 text-[15px] transition ${
                   item.active
-                    ? "bg-gray-100 font-semibold text-black"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-black"
+                    ? "theme-card font-semibold"
+                    : "theme-muted theme-hover"
                 }`;
 
                 if (item.action) {
@@ -319,7 +321,11 @@ const Home = () => {
           </div>
 
           <div>
-            <button className="flex items-center gap-4 hover:bg-gray-100 px-4 py-3 rounded-xl w-full text-gray-600 transition">
+            <button
+              type="button"
+              onClick={() => setIsSettingsOpen(true)}
+              className="flex items-center gap-4 hover:bg-gray-100 px-4 py-3 rounded-xl w-full text-gray-600 transition"
+            >
               <Settings size={22} />
               Cài đặt
             </button>
@@ -343,19 +349,19 @@ const Home = () => {
                 <p className="font-semibold text-sm truncate">
                   {currentUser?.name || currentUser?.username || "Tài khoản"}
                 </p>
-                <p className="text-gray-500 text-xs truncate">
+                <p className="text-xs truncate theme-muted">
                   {currentUser?.email || ""}
                 </p>
               </div>
 
-              <MoreHorizontal size={20} className="text-gray-500" />
+              <MoreHorizontal size={20} className="theme-muted" />
             </div>
           </div>
         </aside>
 
         {/* MAIN FEED */}
         <main className="flex-1 pb-20 md:pb-8 border-gray-100 border-r min-w-0">
-          <header className="top-0 z-20 sticky bg-white/90 backdrop-blur px-5 py-4 border-gray-100 border-b">
+          <header className="top-0 z-20 sticky backdrop-blur px-5 py-4 theme-border border-b theme-surface">
             <div className="mx-auto max-w-[620px]">
               <div className="flex justify-between items-center mb-4">
                 <h1 className="font-bold text-xl tracking-tight">
@@ -370,8 +376,8 @@ const Home = () => {
                 </button>
               </div>
 
-              <div className="flex items-center gap-3 bg-gray-100 px-4 py-3 rounded-full focus-within:ring-2 focus-within:ring-gray-200 transition">
-                <Search size={19} className="text-gray-500 shrink-0" />
+              <div className="flex items-center gap-3 px-4 py-3 border theme-border rounded-full transition theme-card">
+                <Search size={19} className="theme-muted shrink-0" />
 
                 <input
                   id="home-search"
@@ -379,13 +385,13 @@ const Home = () => {
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                   placeholder="Tìm kiếm"
-                  className="bg-transparent outline-none w-full placeholder:text-gray-500 text-sm"
+                  className="bg-transparent outline-none w-full text-sm placeholder:theme-muted"
                 />
 
                 {keyword && (
                   <button
                     onClick={() => setKeyword("")}
-                    className="text-gray-500 hover:text-black"
+                    className="hover:text-black theme-muted"
                     aria-label="Xóa tìm kiếm"
                   >
                     <X size={18} />
@@ -410,7 +416,7 @@ const Home = () => {
                     className={`flex-1 border-b-2 py-4 text-sm font-semibold transition ${
                       activeTab === tab.id
                         ? "border-black text-black"
-                        : "border-transparent text-gray-400 hover:text-black"
+                        : "border-transparent theme-muted hover:text-black"
                     }`}
                   >
                     {tab.label}
@@ -453,7 +459,7 @@ const Home = () => {
                   {!feedLoading && !feedError && posts.length === 0 && (
                     <div className="py-20 text-center">
                       <h2 className="font-semibold">Chưa có bài viết nào</h2>
-                      <p className="mt-2 text-gray-500 text-sm">
+                      <p className="mt-2 text-sm theme-muted">
                         Hiện chưa có nội dung trong bảng tin.
                       </p>
                     </div>
@@ -461,12 +467,12 @@ const Home = () => {
 
                   {posts.length > 0 && (
                     <div className="py-5">
-                      <div className="bg-white mx-auto border border-gray-200 rounded-xl w-full max-w-3xl overflow-hidden">
+                      <div className="mx-auto border theme-border rounded-xl w-full max-w-3xl overflow-hidden theme-card">
                         <div className="max-h-[calc(100vh-100px)] overflow-y-auto scrollbar-hide">
                           {posts.map((post, index) => (
                             <div
                               key={post.id || index}
-                              className="border-gray-200 border-b last:border-b-0"
+                              className="theme-border border-b last:border-b-0"
                             >
                               <PostCard
                                 post={post}
@@ -504,7 +510,7 @@ const Home = () => {
                         Trước
                       </button>
 
-                      <span className="text-gray-500 text-sm">
+                      <span className="text-sm theme-muted">
                         Trang {feedPage} / {feedLastPage}
                       </span>
 
@@ -553,7 +559,7 @@ const Home = () => {
                   {displayedTopics.length > 0 && (
                     <div className="py-5">
                       {activeTab === "all" && (
-                        <h2 className="mb-3 font-bold text-gray-400 text-xs tracking-wider">
+                        <h2 className="mb-3 font-bold text-xs tracking-wider theme-muted">
                           CHỦ ĐỀ
                         </h2>
                       )}
@@ -571,7 +577,7 @@ const Home = () => {
                               <h3 className="font-semibold truncate">
                                 {getTopicName(topic)}
                               </h3>
-                              <p className="mt-1 text-gray-500 text-sm line-clamp-2">
+                              <p className="mt-1 text-sm line-clamp-2 theme-muted">
                                 {getTopicDescription(topic)}
                               </p>
                             </div>
@@ -587,7 +593,7 @@ const Home = () => {
                   {displayedUsers.length > 0 && (
                     <div className="py-5">
                       {activeTab === "all" && (
-                        <h2 className="mb-3 font-bold text-gray-400 text-xs tracking-wider">
+                        <h2 className="mb-3 font-bold text-xs tracking-wider theme-muted">
                           NGƯỜI DÙNG
                         </h2>
                       )}
@@ -615,11 +621,11 @@ const Home = () => {
                               <h3 className="font-semibold truncate">
                                 {getUserName(user)}
                               </h3>
-                              <p className="text-gray-500 text-sm truncate">
+                              <p className="text-sm truncate theme-muted">
                                 {getUsername(user)}
                               </p>
                               {user.bio && (
-                                <p className="mt-1 text-gray-500 text-sm line-clamp-2">
+                                <p className="mt-1 text-sm line-clamp-2 theme-muted">
                                   {user.bio}
                                 </p>
                               )}
@@ -640,7 +646,7 @@ const Home = () => {
                         className="mx-auto mb-3 text-gray-300"
                       />
                       <h2 className="font-semibold">Không tìm thấy kết quả</h2>
-                      <p className="mt-2 text-gray-500 text-sm">
+                      <p className="mt-2 text-sm theme-muted">
                         Thử tìm kiếm bằng từ khóa khác.
                       </p>
                     </div>
@@ -655,7 +661,7 @@ const Home = () => {
                       >
                         Trước
                       </button>
-                      <span className="text-gray-500 text-sm">
+                      <span className="text-sm theme-muted">
                         Trang {pagination.currentPage} / {pagination.lastPage}
                       </span>
                       <button
@@ -677,12 +683,12 @@ const Home = () => {
         <aside className="hidden lg:block px-6 py-8 w-[300px] shrink-0">
           <div className="top-8 sticky space-y-6">
             <div>
-              <h2 className="mb-4 font-bold text-gray-500 text-sm">
+              <h2 className="mb-4 font-bold text-sm theme-muted">
                 Giới thiệu
               </h2>
-              <div className="bg-gray-50 p-5 rounded-2xl">
+              <div className="p-5 border theme-border rounded-2xl theme-card">
                 <h3 className="mb-2 font-bold">Threads</h3>
-                <p className="text-gray-500 text-sm leading-6">
+                <p className="text-sm leading-6 theme-muted">
                   Nơi chia sẻ suy nghĩ, khám phá chủ đề và kết nối với mọi
                   người.
                 </p>
@@ -690,7 +696,7 @@ const Home = () => {
             </div>
 
             <div>
-              <h2 className="mb-3 font-bold text-gray-500 text-sm">
+              <h2 className="mb-3 font-bold text-sm theme-muted">
                 Khám phá Threads
               </h2>
               <Link
@@ -709,7 +715,7 @@ const Home = () => {
               </Link>
             </div>
 
-            <div className="pt-5 border-gray-100 border-t text-gray-400 text-xs leading-6">
+            <div className="pt-5 border-gray-100 border-t text-xs leading-6 theme-muted">
               <p>Giới thiệu · Trợ giúp · Quyền riêng tư · Điều khoản</p>
               <p className="mt-2">© 2026 Threads Clone</p>
             </div>
@@ -718,7 +724,7 @@ const Home = () => {
       </div>
 
       {/* MOBILE BOTTOM NAV */}
-      <nav className="md:hidden right-0 bottom-0 left-0 z-30 fixed flex justify-around bg-white px-3 py-3 border-gray-200 border-t">
+      <nav className="md:hidden right-0 bottom-0 left-0 z-30 fixed flex justify-around px-3 py-3 theme-border border-t theme-surface">
         <Link to="/home" aria-label="Trang chủ" className="p-2">
           <House size={25} />
         </Link>
@@ -754,6 +760,9 @@ const Home = () => {
             setFeedRetry((prev) => prev + 1);
           }}
         />
+      )}
+      {isSettingsOpen && (
+        <ThemeSettingsModal onClose={() => setIsSettingsOpen(false)} />
       )}
     </div>
   );

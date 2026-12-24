@@ -110,7 +110,7 @@ const Register = () => {
   };
 
   const inputClass = (field) =>
-    `w-full bg-transparent px-3 py-3.5 text-sm text-black outline-none placeholder:text-gray-400 ${
+    `w-full bg-transparent px-3 py-3.5 text-sm text-black outline-none placeholder:theme-muted ${
       errors[field] ? "border-red-500" : ""
     }`;
 
@@ -138,7 +138,7 @@ const Register = () => {
           Tạo tài khoản
         </h1>
 
-        <p className="mt-2 mb-7 text-gray-500 text-sm text-center leading-relaxed">
+        <p className="mt-2 mb-7 text-sm text-center leading-relaxed theme-muted">
           Tham gia Threads để kết nối và chia sẻ những điều bạn quan tâm.
         </p>
 
@@ -187,7 +187,7 @@ const Register = () => {
             </label>
 
             <div className={wrapperClass("displayName")}>
-              <UserRound size={18} className="text-gray-400 shrink-0" />
+              <UserRound size={18} className="theme-muted shrink-0" />
               <input
                 id="displayName"
                 type="text"
@@ -217,7 +217,7 @@ const Register = () => {
             </label>
 
             <div className={wrapperClass("email")}>
-              <AtSign size={18} className="text-gray-400 shrink-0" />
+              <AtSign size={18} className="theme-muted shrink-0" />
               <input
                 id="email"
                 type="email"
@@ -245,7 +245,7 @@ const Register = () => {
             </label>
 
             <div className={wrapperClass("password")}>
-              <LockKeyhole size={18} className="text-gray-400 shrink-0" />
+              <LockKeyhole size={18} className="theme-muted shrink-0" />
               <input
                 id="password"
                 type="password"
@@ -273,7 +273,7 @@ const Register = () => {
             </label>
 
             <div className={wrapperClass("confirmPassword")}>
-              <LockKeyhole size={18} className="text-gray-400 shrink-0" />
+              <LockKeyhole size={18} className="theme-muted shrink-0" />
               <input
                 id="confirmPassword"
                 type="password"
@@ -314,7 +314,7 @@ const Register = () => {
 
         {/* Login */}
         <div className="mt-7 pt-6 border-gray-100 border-t text-center">
-          <p className="text-gray-500 text-sm">
+          <p className="text-sm theme-muted">
             Đã có tài khoản?{" "}
             <Link
               to="/login"
@@ -325,7 +325,7 @@ const Register = () => {
           </p>
         </div>
 
-        <p className="mt-8 text-gray-400 text-xs text-center leading-relaxed">
+        <p className="mt-8 text-xs text-center leading-relaxed theme-muted">
           Bằng việc đăng ký, bạn đồng ý với Điều khoản và Chính sách quyền riêng
           tư của chúng tôi.
         </p>

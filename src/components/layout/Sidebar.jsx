@@ -58,7 +58,7 @@ const Sidebar = () => {
                 `flex h-12 w-12 items-center justify-center rounded-xl transition ${
                   isActive
                     ? "bg-gray-100 text-black"
-                    : "text-gray-500 hover:bg-gray-100 hover:text-black"
+                    : "theme-muted hover:bg-gray-100 hover:text-black"
                 }`
               }
             >

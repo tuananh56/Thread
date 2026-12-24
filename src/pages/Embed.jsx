@@ -54,14 +54,14 @@ const Embed = () => {
 
   if (loading) {
     return (
-      <div className="p-6 text-gray-500 text-center">Đang tải bài viết...</div>
+      <div className="p-6 text-center theme-muted">Đang tải bài viết...</div>
     );
   }
 
   if (error || !post) {
     return (
       <div className="p-6 text-center">
-        <p className="text-gray-500">{error || "Không tìm thấy bài viết."}</p>
+        <p className="theme-muted">{error || "Không tìm thấy bài viết."}</p>
       </div>
     );
   }

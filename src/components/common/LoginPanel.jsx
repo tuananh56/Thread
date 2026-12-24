@@ -8,7 +8,7 @@ const LoginPanel = () => {
         Đăng nhập để xem thêm
       </h3>
 
-      <p className="mt-2 text-gray-500 text-sm">
+      <p className="mt-2 text-sm theme-muted">
         Đăng nhập để khám phá bài viết và tương tác với cộng đồng.
       </p>
 

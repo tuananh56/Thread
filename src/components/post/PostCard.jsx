@@ -1,21 +1,55 @@
+import { useState } from "react";
+import EditPostModal from "./EditPostModal";
 import PostMenu from "./PostMenu";
 import InteractionBar from "./InteractionBar";
 
+// Chuẩn hóa URL ảnh/video
+const normalizeMediaUrl = (value) => {
+  if (!value || typeof value !== "string") return "";
+
+  let url = value.trim();
+
+  // Xử lý dấu ngoặc và dấu nháy thừa
+  url = url.replace(/^[\s"'[\]]+|[\s"'[\]]+$/g, "");
+
+  if (!url) return "";
+
+  // URL đầy đủ
+  if (/^https?:\/\//i.test(url)) {
+    return url;
+  }
+
+  // Đường dẫn tương đối
+  return `https://files.f8.edu.vn/f8-threads/${url.replace(/^\/+/, "")}`;
+};
+
 // Chuẩn hóa danh sách media
 const getMediaList = (post) => {
-  const rawMedia = post.media || post.images || post.attachments || [];
+  const rawMedia =
+    post.media_urls ?? post.media ?? post.images ?? post.attachments ?? [];
 
-  const list = Array.isArray(rawMedia)
-    ? rawMedia
-    : Array.isArray(rawMedia?.data)
-      ? rawMedia.data
-      : [];
+  let list = [];
+
+  if (Array.isArray(rawMedia)) {
+    list = rawMedia;
+  } else if (typeof rawMedia === "string") {
+    try {
+      const parsed = JSON.parse(rawMedia);
+
+      list = Array.isArray(parsed) ? parsed : [parsed];
+    } catch {
+      // Trường hợp API trả về chuỗi URL không đúng JSON
+      list = rawMedia.split(",");
+    }
+  } else if (Array.isArray(rawMedia?.data)) {
+    list = rawMedia.data;
+  }
 
   return list
     .map((item) => {
       if (typeof item === "string") {
         return {
-          url: item,
+          url: normalizeMediaUrl(item),
           type: "",
           poster: "",
         };
@@ -24,9 +58,11 @@ const getMediaList = (post) => {
       if (!item || typeof item !== "object") return null;
 
       return {
-        url: item.url || item.media_url || item.original_url || item.path || "",
+        url: normalizeMediaUrl(
+          item.url || item.media_url || item.original_url || item.path || "",
+        ),
         type: item.type || item.mime_type || item.media_type || "",
-        poster: item.thumbnail_url || item.poster || "",
+        poster: normalizeMediaUrl(item.thumbnail_url || item.poster || ""),
       };
     })
     .filter((item) => item?.url);
@@ -45,6 +81,7 @@ const isVideo = (media) => {
 };
 
 const PostCard = ({ post, onReplySuccess }) => {
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const author = post.user || post.author || post.owner || {};
 
   const currentUser = (() => {
@@ -82,6 +119,13 @@ const PostCard = ({ post, onReplySuccess }) => {
   const avatar = isOwner ? currentUserAvatar || authorAvatar : authorAvatar;
 
   const mediaList = getMediaList(post);
+  // console.log("POST ID:", post.id);
+
+  // console.log("POST MEDIA RAW:", post.media);
+
+  // console.log("POST MEDIA NORMALIZED:", mediaList);
+
+  // console.log("FULL POST JSON:", JSON.stringify(post, null, 2));
 
   const displayName =
     author.name || author.display_name || author.username || "Người dùng";
@@ -98,7 +142,7 @@ const PostCard = ({ post, onReplySuccess }) => {
     <article
       id={`post-${post.id}`}
       data-post-id={post.id}
-      className="flex gap-3 p-4"
+      className="flex gap-3 p-4 theme-card"
     >
       {/* Avatar */}
       <div className="bg-gray-100 rounded-full w-10 h-10 overflow-hidden shrink-0">
@@ -121,11 +165,11 @@ const PostCard = ({ post, onReplySuccess }) => {
             <span className="font-semibold text-sm">{displayName}</span>
 
             {username && (
-              <span className="text-gray-500 text-sm">{username}</span>
+              <span className="text-sm theme-muted">{username}</span>
             )}
 
             {createdAt && (
-              <span className="text-gray-400 text-xs">· {createdAt}</span>
+              <span className="text-xs theme-muted">· {createdAt}</span>
             )}
           </div>
 
@@ -135,7 +179,9 @@ const PostCard = ({ post, onReplySuccess }) => {
             isOwner={isOwner}
             initialSaved={Boolean(post.is_saved ?? post.saved_by_user ?? false)}
             onAction={(action) => {
-              console.log("Post menu action:", action, post.id);
+              if (action === "edit" && isOwner) {
+                setIsEditOpen(true);
+              }
             }}
           />
         </div>
@@ -185,6 +231,18 @@ const PostCard = ({ post, onReplySuccess }) => {
 
         {/* Interaction */}
         <InteractionBar post={post} onReplySuccess={onReplySuccess} />
+
+        {/* Edit Post Modal */}
+        {isEditOpen && (
+          <EditPostModal
+            post={post}
+            onClose={() => setIsEditOpen(false)}
+            onSuccess={() => {
+              setIsEditOpen(false);
+              window.location.reload();
+            }}
+          />
+        )}
       </div>
     </article>
   );

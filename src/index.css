@@ -1,5 +1,8 @@
-
 @import "tailwindcss";
+
+/* ========================================
+   BASE
+======================================== */
 
 @layer base {
   *,
@@ -7,8 +10,181 @@
   *::after {
     box-sizing: border-box;
   }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
 }
-/* Ẩn thanh cuộn nhưng vẫn giữ chức năng cuộn */
+
+/* ========================================
+   LIGHT THEME
+======================================== */
+
+:root {
+  --app-bg: #ffffff;
+  --app-text: #111111;
+  --app-accent: #111111;
+
+  --app-card: #ffffff;
+  --app-muted: #6b7280;
+  --app-border: #e5e7eb;
+  --app-hover: #f3f4f6;
+}
+
+/* ========================================
+   DARK THEME
+======================================== */
+
+html.dark {
+  --app-bg: #101010;
+  --app-text: #f5f5f5;
+  --app-accent: #f5f5f5;
+
+  --app-card: #181818;
+  --app-muted: #a1a1aa;
+
+  /* Đường viền tối đồng bộ */
+  --app-border: #101010;
+
+  --app-hover: #242424;
+
+  color-scheme: dark;
+}
+
+/* ========================================
+   GLOBAL
+======================================== */
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--app-bg);
+  color: var(--app-text);
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* ========================================
+   THEME CLASSES
+======================================== */
+
+/* Nền chính */
+.theme-surface {
+  background-color: var(--app-bg);
+  color: var(--app-text);
+}
+
+/* Nền bài viết, modal, card */
+.theme-card {
+  background-color: var(--app-card);
+  color: var(--app-text);
+}
+
+/* Chữ phụ */
+.theme-muted {
+  color: var(--app-muted);
+}
+
+/* Đường viền */
+.theme-border {
+  border-color: var(--app-border);
+}
+
+/* Hover */
+.theme-hover:hover {
+  background-color: var(--app-hover);
+}
+
+/* Màu chủ đạo */
+.theme-accent {
+  background-color: var(--app-accent);
+}
+
+/* ========================================
+   INPUT / TEXTAREA
+======================================== */
+
+.theme-input {
+  background-color: var(--app-card);
+  color: var(--app-text);
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+}
+
+.theme-input::placeholder {
+  color: var(--app-muted);
+}
+
+.theme-input:focus {
+  outline: none;
+  border-color: var(--app-accent);
+}
+
+.theme-textarea {
+  background-color: transparent;
+  color: var(--app-text);
+}
+
+.theme-textarea::placeholder {
+  color: var(--app-muted);
+}
+
+/* ========================================
+   BUTTONS
+======================================== */
+
+.theme-button {
+  background-color: var(--app-accent);
+  color: var(--app-bg);
+
+  transition:
+    opacity 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.theme-button:hover {
+  opacity: 0.85;
+}
+
+.theme-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   MODAL
+======================================== */
+
+.theme-modal {
+  background-color: var(--app-card);
+  color: var(--app-text);
+  border: 1px solid var(--app-border);
+}
+
+.theme-modal textarea {
+  color: var(--app-text);
+}
+
+.theme-modal textarea::placeholder {
+  color: var(--app-muted);
+}
+
+/* ========================================
+   SCROLLBAR
+======================================== */
+
+/* Ẩn scrollbar nhưng vẫn cuộn được */
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -16,4 +192,126 @@
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* ========================================
+   DARK MODE SCROLLBAR
+======================================== */
+
+/* Firefox */
+html.dark {
+  scrollbar-color: #303030 #101010;
+}
+
+/* Chrome, Edge, Safari */
+html.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: #101010;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #303030;
+  border-radius: 10px;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #454545;
+}
+
+/* Scrollbar của trang chính */
+html.dark::-webkit-scrollbar {
+  width: 8px;
+}
+
+html.dark::-webkit-scrollbar-track {
+  background: #101010;
+}
+
+html.dark::-webkit-scrollbar-thumb {
+  background: #303030;
+  border-radius: 10px;
+}
+
+/* ========================================
+   DARK MODE BORDER FIX
+======================================== */
+
+/* Các thành phần dùng theme-border */
+html.dark .theme-border {
+  border-color: var(--app-border);
+}
+
+/* Đổi đường viền xám sáng thành tối */
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-gray-300 {
+  border-color: #101010;
+}
+
+/* ========================================
+   DARK MODE BACKGROUND FIX
+======================================== */
+
+/* Những thành phần còn sử dụng nền trắng */
+html.dark .bg-white {
+  background-color: var(--app-card);
+}
+
+/* Header có nền trắng trong suốt */
+html.dark .bg-white\/90 {
+  background-color: rgba(24, 24, 24, 0.9);
+}
+
+/* Nền xám sáng */
+html.dark .bg-gray-50,
+html.dark .bg-gray-100 {
+  background-color: var(--app-hover);
+}
+
+/* ========================================
+   DARK MODE TEXT FIX
+======================================== */
+
+/* Chữ đen cố định */
+html.dark .text-black {
+  color: var(--app-text);
+}
+
+/* Chữ xám */
+html.dark .text-gray-500,
+html.dark .text-gray-600,
+html.dark .text-gray-700 {
+  color: var(--app-muted);
+}
+
+/* ========================================
+   DARK MODE HOVER FIX
+======================================== */
+
+html.dark .hover\:bg-gray-100:hover,
+html.dark .hover\:bg-gray-50:hover {
+  background-color: var(--app-hover);
+}
+
+html.dark .hover\:text-black:hover {
+  color: var(--app-text);
+}
+
+/* ========================================
+   DARK MODE MEDIA
+======================================== */
+
+html.dark img,
+html.dark video {
+  color-scheme: dark;
+}
+
+/* Không thay đổi màu sắc thực tế của ảnh/video */
+html.dark img,
+html.dark video {
+  filter: none;
 }

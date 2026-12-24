@@ -196,7 +196,7 @@ const InteractionBar = ({ post, onReplySuccess }) => {
   };
 
   const buttonClass =
-    "inline-flex items-center gap-1.5 text-sm text-gray-500 transition-colors hover:text-black disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex items-center gap-1.5 text-sm theme-muted transition-colors hover:text-black disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
     <>

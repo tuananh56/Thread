@@ -12,7 +12,7 @@ const EmbedLayout = () => {
         {/* <div className="flex justify-center mt-4">
           <a
             href="/Thread/home"
-            className="font-semibold text-gray-500 hover:text-black text-xs transition"
+            className="font-semibold hover:text-black text-xs transition theme-muted"
           >
             View on Threads
           </a>

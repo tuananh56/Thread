@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getProfile, uploadAvatar } from "../../services/authService";
+import {
+  getProfile,
+  updateProfile,
+} from "../../services/authService";
 import {
   CalendarDays,
   Link as LinkIcon,
@@ -105,7 +108,6 @@ const Profile = () => {
     setPreviewAvatar(URL.createObjectURL(file));
   };
 
-  // Upload ảnh đại diện
   const handleUploadAvatar = async () => {
     if (!avatarFile || uploadingAvatar) return;
 
@@ -113,41 +115,43 @@ const Profile = () => {
       setUploadingAvatar(true);
       setAvatarMessage("");
 
-      const result = await uploadAvatar(avatarFile);
+      // Gửi trực tiếp file ảnh đến API cập nhật profile
+      const updateResult = await updateProfile({
+        avatar: avatarFile,
+      });
 
-      console.log("UPLOAD AVATAR RESPONSE:", result);
+      console.log("UPDATE PROFILE RESPONSE:", updateResult);
 
-      // Lấy URL ảnh từ phản hồi API
-      const newAvatarUrl = result?.data?.url;
+      // Lấy lại thông tin hồ sơ từ server
+      const freshProfile = await getProfile();
 
-      if (!newAvatarUrl) {
-        throw new Error("API không trả về đường dẫn ảnh đại diện.");
+      console.log("FRESH PROFILE RESPONSE:", freshProfile);
+
+      const user =
+        freshProfile?.data?.user ??
+        freshProfile?.data ??
+        freshProfile?.user ??
+        freshProfile;
+
+      // Cập nhật profile bằng dữ liệu thực tế từ server
+      setProfile(user);
+
+      // Xóa ảnh xem trước
+      if (previewAvatar) {
+        URL.revokeObjectURL(previewAvatar);
       }
-
-      // Cập nhật avatar ngay trên Profile
-      setProfile((prev) => ({
-        ...prev,
-        avatar_url: newAvatarUrl,
-      }));
-
-      // Đồng bộ thông tin người dùng trong localStorage
-      const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
-
-      localStorage.setItem(
-        "user",
-        JSON.stringify({
-          ...storedUser,
-          avatar_url: newAvatarUrl,
-        }),
-      );
-
-      URL.revokeObjectURL(previewAvatar);
 
       setPreviewAvatar("");
       setAvatarFile(null);
-      setAvatarMessage("Cập nhật ảnh đại diện thành công.");
+
+      setAvatarMessage("Cập nhật ảnh đại diện thành công!");
     } catch (err) {
-      console.error("UPLOAD AVATAR ERROR:", err.response?.data || err);
+      console.error("STATUS:", err.response?.status);
+
+      console.error(
+        "VALIDATION ERRORS:",
+        JSON.stringify(err.response?.data?.errors, null, 2),
+      );
 
       setAvatarMessage(
         err.response?.data?.message ||
@@ -297,13 +301,13 @@ const Profile = () => {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <UserRound size={20} className="text-gray-400" />
+                  <UserRound size={20} className="theme-muted" />
                 )}
               </div>
 
               <div className="min-w-0">
                 <p className="font-semibold text-sm truncate">{name}</p>
-                <p className="text-gray-500 text-xs truncate">
+                <p className="text-xs truncate theme-muted">
                   @{username.replace(/^@/, "")}
                 </p>
               </div>
@@ -351,12 +355,12 @@ const Profile = () => {
             {!loading && error && (
               <div className="px-5 py-20 text-center">
                 <div className="flex justify-center items-center bg-gray-100 mx-auto mb-4 rounded-full w-16 h-16">
-                  <RefreshCw size={27} className="text-gray-500" />
+                  <RefreshCw size={27} className="theme-muted" />
                 </div>
 
                 <h2 className="font-semibold">Không thể tải hồ sơ</h2>
 
-                <p className="mt-2 text-gray-500 text-sm">{error}</p>
+                <p className="mt-2 text-sm theme-muted">{error}</p>
 
                 <button
                   type="button"
@@ -382,7 +386,7 @@ const Profile = () => {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <UserRound size={38} className="text-gray-400" />
+                        <UserRound size={38} className="theme-muted" />
                       )}
                     </div>
 
@@ -450,14 +454,14 @@ const Profile = () => {
                         {bio}
                       </p>
                     ) : (
-                      <p className="text-gray-400 text-sm italic">
+                      <p className="text-sm italic theme-muted">
                         Chưa có tiểu sử.
                       </p>
                     )}
                   </div>
 
                   {/* LOCATION / WEBSITE / JOIN DATE */}
-                  <div className="flex flex-wrap gap-x-4 gap-y-2 mt-4 text-gray-500 text-sm">
+                  <div className="flex flex-wrap gap-x-4 gap-y-2 mt-4 text-sm theme-muted">
                     {location && (
                       <span className="flex items-center gap-1.5">
                         <MapPin size={15} />
@@ -489,12 +493,12 @@ const Profile = () => {
                   <div className="flex gap-5 mt-5 text-sm">
                     <div>
                       <strong>{followersCount.toLocaleString("vi-VN")}</strong>
-                      <span className="ml-1 text-gray-500">followers</span>
+                      <span className="ml-1 theme-muted">followers</span>
                     </div>
 
                     <div>
                       <strong>{followingCount.toLocaleString("vi-VN")}</strong>
-                      <span className="ml-1 text-gray-500">following</span>
+                      <span className="ml-1 theme-muted">following</span>
                     </div>
                   </div>
 
@@ -530,7 +534,7 @@ const Profile = () => {
                       className={`relative py-4 text-sm font-semibold transition ${
                         activeTab === tab.id
                           ? "text-black"
-                          : "text-gray-400 hover:text-black"
+                          : "theme-muted hover:text-black"
                       }`}
                     >
                       {tab.label}
@@ -553,7 +557,7 @@ const Profile = () => {
                       {emptyContent[activeTab].title}
                     </h2>
 
-                    <p className="mt-2 max-w-[300px] text-gray-500 text-sm leading-6">
+                    <p className="mt-2 max-w-[300px] text-sm leading-6 theme-muted">
                       {emptyContent[activeTab].description}
                     </p>
 
@@ -574,7 +578,7 @@ const Profile = () => {
             {/* EMPTY PROFILE */}
             {!loading && !error && !profile && (
               <div className="px-5 py-20 text-center">
-                <p className="text-gray-500 text-sm">
+                <p className="text-sm theme-muted">
                   Không tìm thấy thông tin hồ sơ.
                 </p>
 
@@ -595,12 +599,12 @@ const Profile = () => {
           <div className="bg-gray-50 p-5 rounded-2xl">
             <h2 className="mb-2 font-bold">Threads</h2>
 
-            <p className="text-gray-500 text-sm leading-6">
+            <p className="text-sm leading-6 theme-muted">
               Nơi chia sẻ suy nghĩ, khám phá chủ đề và kết nối với mọi người.
             </p>
           </div>
 
-          <div className="mt-6 text-gray-400 text-xs">
+          <div className="mt-6 text-xs theme-muted">
             <p>Giới thiệu · Trợ giúp · Quyền riêng tư</p>
             <p className="mt-2">© 2026 Threads Clone</p>
           </div>
@@ -612,7 +616,7 @@ const Profile = () => {
         <Link
           to="/home"
           aria-label="Trang chủ"
-          className="hover:bg-gray-100 p-2 rounded-xl text-gray-500 transition"
+          className="hover:bg-gray-100 p-2 rounded-xl transition theme-muted"
         >
           <House size={24} />
         </Link>
@@ -620,7 +624,7 @@ const Profile = () => {
         <Link
           to="/home"
           aria-label="Tìm kiếm"
-          className="hover:bg-gray-100 p-2 rounded-xl text-gray-500 transition"
+          className="hover:bg-gray-100 p-2 rounded-xl transition theme-muted"
         >
           <Search size={24} />
         </Link>
@@ -628,7 +632,7 @@ const Profile = () => {
         <Link
           to="/home"
           aria-label="Tạo bài viết"
-          className="hover:bg-gray-100 p-2 rounded-xl text-gray-500 transition"
+          className="hover:bg-gray-100 p-2 rounded-xl transition theme-muted"
         >
           <Plus size={24} />
         </Link>
@@ -636,7 +640,7 @@ const Profile = () => {
         <Link
           to="/activity"
           aria-label="Hoạt động"
-          className="hover:bg-gray-100 p-2 rounded-xl text-gray-500 transition"
+          className="hover:bg-gray-100 p-2 rounded-xl transition theme-muted"
         >
           <Heart size={24} />
         </Link>
